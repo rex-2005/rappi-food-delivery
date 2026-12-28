@@ -1,0 +1,6 @@
+{
+  "name": "Rappi",
+  "description": "Complete 35-screen consumer delivery app prototype with live tracking, cart, wallet, digital checklists, QR handover, and 24/7 support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

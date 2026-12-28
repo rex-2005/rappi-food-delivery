@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Rappi — Food, Groceries & More</title>
+<style>
+  :root {
+    --orange: #FF441F;
+    --orange-dark: #D93212;
+    --orange-soft: #FFF1ED;
+    --orange-tint: #FFE2DA;
+    --bg: #FFFFFF;
+    --surface: #FAF7F4;
+    --surface-2: #F3EFEA;
+    --text: #18181B;
+    --text-2: #52525B;
+    --text-3: #828691;
+    --border: #ECE7E2;
+    --green: #0F9D58;
+    --green-soft: #E6F6EE;
+    --amber: #E89600;
+    --amber-soft: #FFF6E0;
+    --red: #DC2626;
+    --red-soft: #FEEAEA;
+    --blue: #1D6FEB;
+    --blue-soft: #EAF2FF;
+    --shadow-sm: 0 2px 8px rgba(24,24,27,0.06);
+    --shadow-md: 0 8px 24px rgba(24,24,27,0.10);
+    --shadow-lg: 0 16px 40px rgba(24,24,27,0.18);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: var(--font); color: var(--text);
+    background: #141416;
+    overflow: hidden;
+  }
+
+  /* Desktop Phone Frame */
+  .stage {
+    height: 100dvh; width: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 20% 15%, #2a1814 0%, #111114 55%, #0c0c0f 100%);
+    padding: 16px;
+  }
+  .phone-frame {
+    position: relative;
+    width: 412px; max-width: 100%;
+    height: min(868px, calc(100dvh - 32px));
+    background: var(--bg);
+    border-radius: 44px;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.65), 0 0 0 10px #222328, 0 0 0 12px #35363d;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .status-bar {
+    height: 36px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; font-size: 12px; font-weight: 700;
+    background: var(--bg); color: var(--text);
+    position: relative; z-index: 40;
+    transition: background .2s, color .2s;
+  }
+  .status-bar.dark-top { background: var(--orange); color: #fff; }
+  .status-bar .notch {
+    position: absolute; left: 50%; top: 8px; transform: translateX(-50%);
+    width: 102px; height: 22px; background: #141416; border-radius: 99px;
+  }
+  .status-icons { display: flex; align-items: center; gap: 6px; }
+  .status-icons svg { width: 14px; height: 14px; }
+
+  /* Mobile edge-to-edge or Android WebView embedded */
+  @media (max-width: 560px) {
+    body { background: var(--bg); }
+    .stage { padding: 0; background: var(--bg); }
+    .phone-frame {
+      width: 100%; height: 100dvh; border-radius: 0; box-shadow: none;
+    }
+    .status-bar { display: none; }
+    .app-viewport { padding-top: var(--safe-top); }
+  }
+  body.android-embed .stage { padding: 0; background: var(--bg); }
+  body.android-embed .phone-frame {
+    width: 100%; max-width: 520px; height: 100dvh;
+    border-radius: 0; box-shadow: none;
+  }
+  body.android-embed .status-bar { display: none; }
+  @media (min-width: 521px) {
+    body.android-embed .stage { background: #F4EFEA; }
+    body.android-embed .phone-frame {
+      box-shadow: 0 0 0 1px var(--border), 0 16px 40px rgba(0,0,0,0.08);
+    }
+  }
+
+  /* App Viewport & Screens */
+  .app-viewport {
+    position: relative; flex: 1; display: flex; flex-direction: column;
+    overflow: hidden; background: var(--bg);
+  }
+  .screen-scroll {
+    flex: 1; overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    padding-bottom: 24px;
+  }
+  .screen-scroll.has-tab { padding-bottom: 92px; }
+  .screen-scroll.has-cart { padding-bottom: 152px; }
+  .screen-scroll::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* Screen transitions */
+  .screen-enter { animation: fadeSlide .22s cubic-bezier(.22,1,.36,1); }
+  @keyframes fadeSlide {
+    from { opacity: 0.4; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Top App Bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 25;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(12px);
+    padding: 10px 14px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar.transparent {
+    background: transparent; border-bottom: none;
+    position: absolute; left: 0; right: 0; top: 0;
+  }
+  .topbar-title { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-sub { font-size: 11px; color: var(--text-3); font-weight: 600; display: block; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--surface); color: var(--text);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0; transition: transform .12s, background .15s;
+  }
+  .icon-btn:active { transform: scale(0.92); background: var(--surface-2); }
+  .icon-btn.light { background: rgba(255,255,255,0.94); box-shadow: var(--shadow-sm); }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  /* Screen Map Toggle Chip (Collapsible Drawer Trigger) */
+  .map-trigger {
+    position: absolute; right: 12px; top: 10px; z-index: 35;
+    background: #18181B; color: #fff; border: none;
+    height: 30px; padding: 0 11px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.01em;
+    display: inline-flex; align-items: center; gap: 5px;
+    cursor: pointer; box-shadow: var(--shadow-md);
+    opacity: 0.92; transition: transform .12s, opacity .15s;
+  }
+  .map-trigger:hover { opacity: 1; }
+  .map-trigger:active { transform: scale(0.94); }
+  .map-trigger.in-header {
+    position: static; height: 30px; padding: 0 10px; box-shadow: none;
+  }
+  .map-trigger svg { width: 13px; height: 13px; }
+
+  /* Screen Map Drawer */
+  .drawer-backdrop {
+    position: absolute; inset: 0; z-index: 90;
+    background: rgba(15,15,18,0.52); backdrop-filter: blur(2px);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .drawer-backdrop.open { display: flex; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%; max-height: 82%; background: var(--bg);
+    border-radius: 24px 24px 0 0; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp .24s cubic-bezier(.22,1,.36,1);
+    padding-bottom: var(--safe-bottom);
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-handle { width: 42px; height: 4px; border-radius: 99px; background: #D8D4CE; margin: 10px auto 6px; flex-shrink: 0; }
+  .sheet-head {
+    padding: 8px 16px 12px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); gap: 8px;
+  }
+  .sheet-body { overflow-y: auto; padding: 12px 16px 24px; flex: 1; }
+  .nav-controls { display: flex; gap: 6px; align-items: center; }
+  .mini-pill-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    height: 30px; padding: 0 10px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  }
+  .mini-pill-btn:disabled { opacity: 0.4; cursor: default; }
+  .map-group-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin: 14px 0 8px; }
+  .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .map-item {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 12px; padding: 9px 10px; text-align: left;
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 12px; font-weight: 650; line-height: 1.25;
+    transition: border-color .15s, background .15s;
+  }
+  .map-item:hover { background: var(--surface); }
+  .map-item.active { border-color: var(--orange); background: var(--orange-soft); color: var(--orange-dark); }
+  .map-num {
+    width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+    background: var(--surface-2); color: var(--text-2);
+    font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .map-item.active .map-num { background: var(--orange); color: #fff; }
+
+  /* Bottom Tab Bar */
+  .tab-bar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+    background: rgba(255,255,255,0.97); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-around;
+    padding: 6px 6px calc(8px + var(--safe-bottom));
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-3);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 12px; border-radius: 12px; cursor: pointer;
+    font-size: 10px; font-weight: 700; min-width: 58px;
+    transition: color .15s;
+  }
+  .tab-btn svg { width: 22px; height: 22px; }
+  .tab-btn.active { color: var(--orange); }
+  .tab-btn .dot-badge {
+    position: absolute; top: 3px; right: 12px;
+    min-width: 16px; height: 16px; border-radius: 99px;
+    background: var(--orange); color: #fff; font-size: 9px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+  }
+
+  /* Floating Cart Bar */
+  .floating-cart {
+    position: absolute; left: 14px; right: 14px; bottom: calc(74px + var(--safe-bottom)); z-index: 32;
+    background: var(--orange); color: #fff; border: none; border-radius: 16px;
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 26px rgba(255,68,31,0.36);
+    cursor: pointer; transition: transform .12s;
+  }
+  .floating-cart.no-tab { bottom: calc(16px + var(--safe-bottom)); }
+  .floating-cart:active { transform: scale(0.98); }
+  .fc-qty {
+    background: rgba(255,255,255,0.22); min-width: 28px; height: 28px;
+    border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; padding: 0 6px;
+  }
+  .fc-label { flex: 1; text-align: left; font-size: 14px; font-weight: 800; }
+  .fc-sub { display: block; font-size: 11px; font-weight: 600; opacity: 0.9; }
+  .fc-price { font-size: 14px; font-weight: 800; }
+
+  /* Floating 24/7 Help Button */
+  .floating-help {
+    position: absolute; right: 14px; bottom: calc(78px + var(--safe-bottom)); z-index: 33;
+    width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff;
+    background: #18181B; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-md); cursor: pointer;
+    transition: transform .15s, bottom .2s;
+  }
+  .floating-help.lifted { bottom: calc(140px + var(--safe-bottom)); }
+  .floating-help.no-tab { bottom: calc(20px + var(--safe-bottom)); }
+  .floating-help.no-tab.lifted { bottom: calc(84px + var(--safe-bottom)); }
+  .floating-help:active { transform: scale(0.92); }
+  .floating-help svg { width: 22px; height: 22px; }
+  .help-pulse {
+    position: absolute; top: 3px; right: 3px; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--green); border: 2px solid #18181B;
+  }
+
+  /* Toast */
+  .toast {
+    position: absolute; left: 50%; top: 56px; transform: translateX(-50%) translateY(-14px);
+    z-index: 120; background: #18181B; color: #fff;
+    padding: 10px 16px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none;
+    transition: all .22s ease; white-space: nowrap; max-width: 90%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Reusable UI primitives */
+  .pad { padding: 14px 16px; }
+  .pad-x { padding-left: 16px; padding-right: 16px; }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 18px 16px 10px;
+  }
+  .section-head h2 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .link-btn {
+    border: none; background: transparent; color: var(--orange);
+    font-size: 12px; font-weight: 700; cursor: pointer; padding: 4px 2px;
+  }
+  .card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-warm {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .btn {
+    border: none; border-radius: 14px; padding: 13px 16px;
+    font-size: 14px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s, background .15s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 6px 18px rgba(255,68,31,0.24); }
+  .btn-dark { background: #18181B; color: #fff; }
+  .btn-soft { background: var(--orange-soft); color: var(--orange-dark); }
+  .btn-outline { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+  .btn-block { width: 100%; }
+
+  /* Image Wrapper with Clean Fallback */
+  .img-box {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #fff1ed 0%, #f5ece6 100%);
+    flex-shrink: 0;
+  }
+  .img-box img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .img-box.img-err img { opacity: 0.08; }
+  .img-box.img-err::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 50% 45%, rgba(255,68,31,0.18) 0%, transparent 62%);
+    pointer-events: none;
+  }
+
+  /* Badges & Chips */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+  .badge-orange { background: var(--orange-soft); color: var(--orange-dark); }
+  .badge-green { background: var(--green-soft); color: #0B7A43; }
+  .badge-amber { background: var(--amber-soft); color: #A66500; }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); }
+  .badge-dark { background: #18181B; color: #fff; }
+
+  .chips-row {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 8px;
+    scrollbar-width: none;
+  }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
+    border-radius: 99px; padding: 8px 14px; font-size: 12px; font-weight: 700;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    transition: all .15s;
+  }
+  .chip.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+  /* Inputs */
+  .input {
+    width: 100%; border: 1.5px solid var(--border); background: var(--surface);
+    border-radius: 13px; padding: 12px 14px; font-size: 14px; font-family: var(--font);
+    color: var(--text); outline: none; transition: border-color .15s, background .15s;
+  }
+  .input:focus { border-color: var(--orange); background: var(--bg); }
+  .search-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 11px 14px; color: var(--text-3);
+    font-size: 14px; font-weight: 500; cursor: pointer;
+  }
+
+  /* Horizontal scroll lists */
+  .h-scroll {
+    display: flex; gap: 12px; overflow-x: auto; padding: 2px 16px 8px;
+    scrollbar-width: none;
+  }
+  .h-scroll::-webkit-scrollbar { display: none; }
+
+  /* Store cards */
+  .store-card {
+    border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+    background: var(--bg); box-shadow: var(--shadow-sm); cursor: pointer;
+    transition: transform .14s;
+  }
+  .store-card:active { transform: scale(0.985); }
+  .store-media { height: 140px; width: 100%; }
+  .store-overlay {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .store-body { padding: 11px 13px 13px; }
+  .store-title { font-size: 15px; font-weight: 800; margin: 0 0 3px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .store-meta { font-size: 12px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  /* Vertical Quick Tiles */
+  .quick-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 6px 16px;
+  }
+  .quick-tile {
+    border: none; background: var(--surface); border-radius: 16px;
+    padding: 8px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; transition: transform .12s;
+  }
+  .quick-tile:active { transform: scale(0.94); }
+  .quick-tile .img-box { width: 50px; height: 50px; border-radius: 14px; }
+  .quick-tile span { font-size: 11px; font-weight: 700; color: var(--text); text-align: center; line-height: 1.15; }
+
+  /* List rows */
+  .row-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
+    cursor: pointer; margin-bottom: 9px;
+  }
+  .row-item:active { background: var(--surface); }
+  .row-icon {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    background: var(--orange-soft); color: var(--orange);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title { font-size: 14px; font-weight: 750; }
+  .row-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+  /* Qty Stepper */
+  .stepper {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 99px; padding: 3px;
+  }
+  .step-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: none;
+    background: var(--bg); color: var(--text); font-size: 16px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .step-btn.orange { background: var(--orange); color: #fff; }
+  .step-val { font-size: 13px; font-weight: 800; min-width: 18px; text-align: center; }
+
+  /* Toggle Switch */
+  .toggle {
+    width: 46px; height: 26px; border-radius: 99px; border: none;
+    background: #D6D2CC; position: relative; cursor: pointer; flex-shrink: 0;
+    transition: background .2s;
+  }
+  .toggle.on { background: var(--orange); }
+  .toggle.on.green { background: var(--green); }
+  .toggle::after {
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 20px; height: 20px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.18); transition: transform .2s;
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Chat bubbles */
+  .chat-list { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; }
+  .bubble {
+    max-width: 82%; padding: 10px 13px; border-radius: 16px;
+    font-size: 13px; line-height: 1.42; position: relative;
+  }
+  .bubble.them {
+    align-self: flex-start; background: var(--surface); border: 1px solid var(--border);
+    border-bottom-left-radius: 5px;
+  }
+  .bubble.me {
+    align-self: flex-end; background: var(--orange); color: #fff;
+    border-bottom-right-radius: 5px;
+  }
+  .bubble-time { font-size: 10px; opacity: 0.68; margin-top: 4px; display: block; }
+  .chat-composer {
+    display: flex; gap: 8px; padding: 10px 12px calc(12px + var(--safe-bottom));
+    background: var(--bg); border-top: 1px solid var(--border); align-items: center;
+  }
+
+  /* Timeline stepper */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-step { display: flex; gap: 12px; position: relative; padding-bottom: 18px; }
+  .tl-step:last-child { padding-bottom: 0; }
+  .tl-rail { display: flex; flex-direction: column; align-items: center; width: 22px; flex-shrink: 0; }
+  .tl-dot {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2);
+    border: 2px solid #D4CFC9; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: #fff; z-index: 2;
+  }
+  .tl-dot.done { background: var(--green); border-color: var(--green); }
+  .tl-dot.active { background: var(--orange); border-color: var(--orange); box-shadow: 0 0 0 4px var(--orange-soft); }
+  .tl-line { width: 2px; flex: 1; background: var(--border); margin-top: 2px; min-height: 18px; }
+  .tl-line.done { background: var(--green); }
+
+  /* Splash */
+  .splash-screen {
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(160deg, #FF5C38 0%, #FF441F 55%, #D92C0C 100%);
+    color: #fff; padding: 48px 28px 34px; text-align: center;
+  }
+  .pulse-logo { animation: floatLogo 2.4s ease-in-out infinite; }
+  @keyframes floatLogo {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Route Map SVG Animation */
+  .route-wrap {
+    border-radius: 20px; overflow: hidden; border: 1px solid var(--border);
+    background: #F4F2ED; position: relative; box-shadow: var(--shadow-sm);
+  }
+  .rider-pulse { animation: pulseRing 1.6s ease-out infinite; transform-origin: center; }
+  @keyframes pulseRing {
+    0% { opacity: 0.7; r: 10; }
+    100% { opacity: 0; r: 26; }
+  }
+
+  /* Checkmark pop */
+  .pop-in { animation: popIn .42s cubic-bezier(.18,1.3,.32,1); }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .flex-center { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .muted { color: var(--text-2); font-size: 12px; }
+  .tiny { color: var(--text-3); font-size: 11px; }
+  .price-strike { text-decoration: line-through; color: var(--text-3); font-size: 12px; font-weight: 500; }
+
+  /* Custom coupon drawer inside cart */
+  .coupon-card {
+    border: 1.5px dashed #F5B8A8; background: var(--orange-soft);
+    border-radius: 14px; padding: 12px 13px; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .coupon-card.applied { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+
+  /* OTP boxes */
+  .otp-row { display: flex; gap: 10px; justify-content: center; margin: 18px 0; }
+  .otp-box {
+    width: 54px; height: 60px; border-radius: 14px; border: 2px solid var(--border);
+    background: var(--surface); font-size: 24px; font-weight: 800; text-align: center;
+    outline: none; color: var(--text);
+  }
+  .otp-box:focus { border-color: var(--orange); background: #fff; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone-frame" id="phoneFrame">
+    <!-- Simulated status bar (hidden on real mobile / Android WebView) -->
+    <div class="status-bar" id="statusBar">
+      <span>9:41</span>
+      <div class="notch"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h3v4H2zm5-4h3v8H7zm5-5h3v13h-3zm5-5h3v18h-3z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-4.9-2.3a7 7 0 0 1 9.8 0l1.4-1.4a9 9 0 0 0-12.6 0l1.4 1.4zm-3.5-3.5a12 12 0 0 1 16.8 0l1.4-1.4a14 14 0 0 0-19.6 0l1.4 1.4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm5 3h-2v6h2V9z"/></svg>
+      </div>
+    </div>
+
+    <div class="app-viewport" id="appViewport">
+      <div id="toast" class="toast"></div>
+      <div id="screenRoot" style="display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative;"></div>
+      <div id="chromeRoot"></div>
+
+      <!-- Screen Map Drawer -->
+      <div id="screenMapBackdrop" class="drawer-backdrop" onclick="if(event.target===this) toggleScreenMap(false)">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div>
+              <div style="font-size:15px;font-weight:800;">Screen Map (35)</div>
+              <div class="tiny">Jump to any consumer screen instantly</div>
+            </div>
+            <div class="nav-controls">
+              <button class="mini-pill-btn" id="mapBackBtn" onclick="goBack()">← Back</button>
+              <button class="mini-pill-btn" id="mapFwdBtn" onclick="goForward()">Fwd →</button>
+              <button class="icon-btn" style="width:32px;height:32px;" onclick="toggleScreenMap(false)" aria-label="Close">✕</button>
+            </div>
+          </div>
+          <div class="sheet-body" id="screenMapBody"></div>
+        </div>
+      </div>
+
+      <!-- General Bottom Sheet Modal (Coupons, Swap Item, Add Address, Add Card) -->
+      <div id="modalBackdrop" class="drawer-backdrop" onclick="if(event.target===this) closeModal()">
+        <div class="sheet">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div style="font-size:16px;font-weight:800;" id="modalTitle">Modal</div>
+            <button class="icon-btn" style="width:32px;height:32px;" onclick="closeModal()" aria-label="Close">✕</button>
+          </div>
+          <div class="sheet-body" id="modalBody"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Detect Android WebView embedding
+if (new URLSearchParams(location.search).get('embed') === 'android') {
+  document.body.classList.add('android-embed');
+}
+
+/* =========================================================
+   EXACT IMAGE URLS (Kept verbatim with clean fallback)
+   ========================================================= */
+const IMG = {
+  burger:   'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=80',
+  pizza:    'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=80',
+  sushi:    'https://images.unsplash.com/photo-1579871494447-9667cp9f7e?auto=format&fit=crop&w=900&q=80',
+  sushiFb:  'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=900&q=80',
+  tacos:    'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=900&q=80',
+  grocery:  'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80',
+  produce:  'https://images.unsplash.com/photo-1610832958506-aa56368176cf?auto=format&fit=crop&w=900&q=80',
+  bakery:   'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80',
+  salad:    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80',
+  coffee:   'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=900&q=80',
+  pharmacy: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=80',
+};
+
+function imgTag(src, alt, cls = '', extraStyle = '') {
+  const isSushi = src === IMG.sushi;
+  const onErr = isSushi
+    ? `if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src='${IMG.sushiFb}';}else{this.parentElement.classList.add('img-err');}`
+    : `this.parentElement.classList.add('img-err');`;
+  return `<div class="img-box ${cls}" style="${extraStyle}"><img src="${src}" alt="${escapeAttr(alt)}" loading="lazy" onerror="${onErr}"></div>`;
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* Inline SVG Brand Mark: Rappi Mustache */
+function rappiLogo(color = '#FF441F', size = 44) {
+  return `<svg width="${size}" height="${Math.round(size * 0.44)}" viewBox="0 0 120 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rappi logo">
+    <path d="M60 22.5C56.2 14.5 47.4 9.5 38.2 11.2C28.5 13 24.4 22.6 15.8 25.1C11.4 26.4 7.7 23.2 8.7 18.8C9.3 16.2 12.1 14.7 14.4 16.1C15.9 17 17.8 15.8 17.3 14.1C16.2 10.1 11.4 8.2 7.4 10.3C1.4 13.5 -0.9 21.8 2.2 28.4C6.5 37.8 18.6 42.3 31.2 40.9C44.8 39.4 54.6 32.8 60 26.2C65.4 32.8 75.2 39.4 88.8 40.9C101.4 42.3 113.5 37.8 117.8 28.4C120.9 21.8 118.6 13.5 112.6 10.3C108.6 8.2 103.8 10.1 102.7 14.1C102.2 15.8 104.1 17 105.6 16.1C107.9 14.7 110.7 16.2 111.3 18.8C112.3 23.2 108.6 26.4 104.2 25.1C95.6 22.6 91.5 13 81.8 11.2C72.6 9.5 63.8 14.5 60 22.5Z" fill="${color}"/>
+  </svg>`;
+}
+
+/* Clean small SVG icons */
+const ICO = {
+  back: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+  home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+  search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+  orders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l1 4v14l-3-2-2 2-2-2-2 2-2-2-3 2V7z"/><path d="M9 10h6M9 14h4"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2"/><path d="M3 10h18"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>`,
+  headset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 2h-3"/></svg>`,
+  map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
+  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+  heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  heartFill: `<svg viewBox="0 0 24 24" fill="#FF441F" stroke="#FF441F" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`,
+  star: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#F4A100"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+  chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>`,
+  tag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4" fill="currentColor"/></svg>`,
+  clock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13h-15z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`,
+  thermo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>`,
+  qr: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3v2h-3zm-4 4h2v3h-2z"/></svg>`,
+};
+
+/* =========================================================
+   CATALOG DATA (35 Screens, Stores, Menus, Aisles, Coupons)
+   ========================================================= */
+const SCREENS = [
+  { id:'splash',          num:1,  name:'Splash', group:'Welcome & Access' },
+  { id:'onboarding',      num:2,  name:'Onboarding', group:'Welcome & Access' },
+  { id:'login',           num:3,  name:'Login / Phone OTP', group:'Welcome & Access' },
+  { id:'location',        num:4,  name:'Location Picker', group:'Welcome & Access' },
+  { id:'addresses',       num:5,  name:'Saved Addresses', group:'Welcome & Access' },
+  { id:'home',            num:6,  name:'Home Feed', group:'Discover & Browse' },
+  { id:'search',          num:7,  name:'Global Search', group:'Discover & Browse' },
+  { id:'cat_food',        num:8,  name:'Food & Restaurants', group:'Discover & Browse' },
+  { id:'cat_grocery',     num:9,  name:'Grocery / Supermarket', group:'Discover & Browse' },
+  { id:'cat_pharmacy',    num:10, name:'Pharmacy & Essentials', group:'Discover & Browse' },
+  { id:'deals',           num:11, name:'Deals & Coupons Hub', group:'Discover & Browse' },
+  { id:'restaurant',      num:12, name:'Restaurant Page', group:'Store & Items' },
+  { id:'customize',       num:13, name:'Item Customization', group:'Store & Items' },
+  { id:'grocery_aisle',   num:14, name:'Grocery Aisle (Live Stock)', group:'Store & Items' },
+  { id:'favorites',       num:15, name:'Favorites / Saved Stores', group:'Store & Items' },
+  { id:'spotlight',       num:16, name:'Brand / Offer Spotlight', group:'Store & Items' },
+  { id:'cart',            num:17, name:'Cart & Coupon Drawer', group:'Checkout & Membership' },
+  { id:'checkout',        num:18, name:'Checkout & Delivery Slot', group:'Checkout & Membership' },
+  { id:'payments',        num:19, name:'Payment Methods', group:'Checkout & Membership' },
+  { id:'prime',           num:20, name:'Rappi Prime Saver Plan', group:'Checkout & Membership' },
+  { id:'order_confirmed', num:21, name:'Order Confirmed', group:'Live Order & Handover' },
+  { id:'live_tracking',   num:22, name:'Live GPS Tracking Map', group:'Live Order & Handover' },
+  { id:'rider_chat',      num:23, name:'Rider Profile & Chat', group:'Live Order & Handover' },
+  { id:'checklist',       num:24, name:'Digital Order Checklist', group:'Live Order & Handover' },
+  { id:'qr_handover',     num:25, name:'QR Code Handover', group:'Live Order & Handover' },
+  { id:'temp_log',        num:26, name:'Food Quality & Temp Log', group:'Live Order & Handover' },
+  { id:'rate_order',      num:27, name:'Rate Order & Packaging', group:'Live Order & Handover' },
+  { id:'help_center',     num:28, name:'24/7 Help Center', group:'Support & Refunds' },
+  { id:'chatbot',         num:29, name:'Instant Support Chatbot', group:'Support & Refunds' },
+  { id:'live_agent',      num:30, name:'Live Agent Chat', group:'Support & Refunds' },
+  { id:'order_history',   num:31, name:'Order History', group:'Support & Refunds' },
+  { id:'refund_request',  num:32, name:'One-Tap Refund Request', group:'Support & Refunds' },
+  { id:'refund_tracker',  num:33, name:'Real-Time Refund Tracker', group:'Support & Refunds' },
+  { id:'wallet',          num:34, name:'Rappi Wallet & Credits', group:'Wallet & Account' },
+  { id:'profile',         num:35, name:'User Profile & Settings', group:'Wallet & Account' },
+];
+
+const STORES = [
+  {
+    id:'st_burger', name:'Smash Bros Burger Co.', type:'food', cuisine:'Burgers',
+    rating:4.8, reviews:'2.4k', eta:'18–26 min', fee:2.49, dist:'1.2 km', promo:'25% OFF',
+    img:IMG.burger, badge:'Top Pick',
+    items:[
+      { id:'m_b1', name:'Double Smash Classic', desc:'Two seared Angus patties, aged cheddar, pickles, house sauce on brioche.', price:12.90, img:IMG.burger, tag:'Bestseller' },
+      { id:'m_b2', name:'Truffle Mushroom Melt', desc:'Swiss cheese, roasted cremini, caramelized onion, black truffle aioli.', price:14.50, img:IMG.burger, tag:'Chef Special' },
+      { id:'m_b3', name:'Crispy Truffle Fries', desc:'Hand-cut golden fries tossed in parmesan, herbs, and garlic dip.', price:5.40, img:IMG.burger, tag:'Side' },
+      { id:'m_b4', name:'Iced Vanilla Cold Brew', desc:'Small-batch arabica cold brew with sweet vanilla cream foam.', price:4.75, img:IMG.coffee, tag:'Drink' },
+    ]
+  },
+  {
+    id:'st_pizza', name:'Napoli Wood Oven', type:'food', cuisine:'Pizza',
+    rating:4.9, reviews:'1.9k', eta:'22–32 min', fee:1.99, dist:'1.6 km', promo:'Free Drink',
+    img:IMG.pizza, badge:'Fast Oven',
+    items:[
+      { id:'m_p1', name:'Margherita Verace', desc:'San Marzano tomatoes, fior di latte mozzarella, fresh basil, EVOO.', price:15.20, img:IMG.pizza, tag:'Classic' },
+      { id:'m_p2', name:'Spicy Diavola Honey', desc:'Artisan pepperoni, Calabrian chili, hot wildflower honey drizzle.', price:17.80, img:IMG.pizza, tag:'Popular' },
+      { id:'m_p3', name:'Garden Burrata Bowl', desc:'Heirloom tomatoes, arugula, creamy burrata, balsamic glaze.', price:11.90, img:IMG.salad, tag:'Fresh' },
+    ]
+  },
+  {
+    id:'st_sushi', name:'Koi Sushi & Poke', type:'food', cuisine:'Sushi',
+    rating:4.7, reviews:'1.3k', eta:'25–35 min', fee:2.99, dist:'2.1 km', promo:'2x1 Rolls',
+    img:IMG.sushi, badge:'Cold Chain',
+    items:[
+      { id:'m_s1', name:'Salmon Avocado Roll (8pc)', desc:'Line-caught salmon, Hass avocado, toasted sesame, yuzu soy.', price:13.40, img:IMG.sushi, tag:'Chilled' },
+      { id:'m_s2', name:'Spicy Tuna Crispy Bowl', desc:'Sushi rice, edamame, cucumber, mango, sriracha mayo crunch.', price:15.90, img:IMG.sushi, tag:'Bestseller' },
+      { id:'m_s3', name:'Green Matcha Cooler', desc:'Ceremonial oat latte served over crystal ice.', price:5.20, img:IMG.coffee, tag:'Drink' },
+    ]
+  },
+  {
+    id:'st_tacos', name:'La Calle Taquería', type:'food', cuisine:'Tacos',
+    rating:4.8, reviews:'3.1k', eta:'15–22 min', fee:1.49, dist:'0.9 km', promo:'$5 Off $20',
+    img:IMG.tacos, badge:'Turbo',
+    items:[
+      { id:'m_t1', name:'Al Pastor Street Tacos (4)', desc:'Char-grilled marinated pork, pineapple, cilantro, lime, corn tortilla.', price:11.50, img:IMG.tacos, tag:'Hot Seller' },
+      { id:'m_t2', name:'Birria Consomé Combo', desc:'Slow-braised crispy cheese tacos with rich dipping broth.', price:14.90, img:IMG.tacos, tag:'Favorite' },
+      { id:'m_t3', name:'Fresh Guac & Chips', desc:'Smashed Hass avocados, pico de gallo, sea-salt totopos.', price:6.50, img:IMG.salad, tag:'Share' },
+    ]
+  },
+  {
+    id:'st_green', name:'Verde Fresh Kitchen', type:'food', cuisine:'Healthy',
+    rating:4.9, reviews:'980', eta:'16–24 min', fee:0.00, dist:'1.1 km', promo:'Free Delivery',
+    img:IMG.salad, badge:'Prime Pick',
+    items:[
+      { id:'m_g1', name:'Mediterranean Harvest Bowl', desc:'Farro, roasted chickpeas, cucumber, feta, herb tahini dressing.', price:13.20, img:IMG.salad, tag:'High Protein' },
+      { id:'m_g2', name:'Avocado Sourdough Toast', desc:'Artisan country loaf, poached egg, chili flakes, microgreens.', price:9.80, img:IMG.bakery, tag:'All-Day' },
+      { id:'m_g3', name:'Oat Flat White', desc:'Double espresso, silky steamed oat milk.', price:4.60, img:IMG.coffee, tag:'Cafe' },
+    ]
+  },
+  {
+    id:'st_cafe', name:'Roast & Crumb Bakery', type:'food', cuisine:'Coffee',
+    rating:4.8, reviews:'1.7k', eta:'12–19 min', fee:1.29, dist:'0.7 km', promo:'Morning Bundle',
+    img:IMG.coffee, badge:'Fresh Baked',
+    items:[
+      { id:'m_c1', name:'Caramel Latte & Croissant', desc:'Hot or iced double-shot latte paired with butter croissant.', price:8.90, img:IMG.coffee, tag:'Bundle' },
+      { id:'m_c2', name:'Artisan Sourdough Boule', desc:'Slow-fermented 36-hour crusted country loaf.', price:6.80, img:IMG.bakery, tag:'Warm' },
+    ]
+  },
+  {
+    id:'st_market', name:'Rappi Turbo Market', type:'grocery', cuisine:'Grocery',
+    rating:4.9, reviews:'5.2k', eta:'10–15 min', fee:0.99, dist:'0.6 km', promo:'Live Stock',
+    img:IMG.grocery, badge:'10-Min Turbo',
+    items:[
+      { id:'g_1', name:'Organic Hass Avocados (4pk)', aisle:'Produce', unit:'4 pcs · Ripe', price:4.99, img:IMG.produce, stock:'in' },
+      { id:'g_2', name:'Fresh Strawberries Basket', aisle:'Produce', unit:'450 g pack', price:3.99, img:IMG.produce, stock:'low', stockNote:'Only 3 left' },
+      { id:'g_3', name:'Artisan Sourdough Loaf', aisle:'Bakery', unit:'600 g sliced', price:5.49, img:IMG.bakery, stock:'out', swapId:'g_4' },
+      { id:'g_4', name:'Whole Grain Country Loaf', aisle:'Bakery', unit:'580 g sliced', price:5.29, img:IMG.bakery, stock:'in' },
+      { id:'g_5', name:'Cold-Pressed Orange Juice', aisle:'Drinks', unit:'1 L bottle', price:4.79, img:IMG.coffee, stock:'in' },
+      { id:'g_6', name:'Heirloom Salad Mix', aisle:'Produce', unit:'250 g tub', price:3.79, img:IMG.salad, stock:'out', swapId:'g_7' },
+      { id:'g_7', name:'Baby Spinach & Arugula Mix', aisle:'Produce', unit:'250 g tub', price:3.59, img:IMG.salad, stock:'in' },
+      { id:'g_8', name:'Free-Range Brown Eggs (12)', aisle:'Dairy', unit:'Large · 12ct', price:5.19, img:IMG.grocery, stock:'low', stockNote:'4 cartons left' },
+    ]
+  },
+  {
+    id:'st_pharmacy', name:'VidaPlus 24/7 Pharmacy', type:'pharmacy', cuisine:'Pharmacy',
+    rating:4.9, reviews:'2.8k', eta:'14–22 min', fee:1.49, dist:'0.8 km', promo:'24/7 Open',
+    img:IMG.pharmacy, badge:'Verified Seal',
+    items:[
+      { id:'ph_1', name:'Electrolyte Hydration Pack', desc:'Citrus recovery sachets (10 count) with zinc & vitamin C.', price:8.90, img:IMG.pharmacy, tag:'Wellness' },
+      { id:'ph_2', name:'Daily Multivitamin Gummies', desc:'60 chewables · immunity & energy support.', price:14.50, img:IMG.pharmacy, tag:'Bestseller' },
+      { id:'ph_3', name:'Gentle SPF 50+ Sunscreen', desc:'Non-greasy broad-spectrum daily face lotion 100ml.', price:16.20, img:IMG.pharmacy, tag:'Skincare' },
+      { id:'ph_4', name:'First Aid Essentials Kit', desc:'Bandages, antiseptic wipes, thermal pad, medical tape.', price:12.40, img:IMG.pharmacy, tag:'Essentials' },
+    ]
+  },
+];
+
+const COUPONS = [
+  { code:'RAPPI20', title:'20% off your order', desc:'Max discount $8.00 · Orders over $15', type:'percent', value:20, max:8, min:15 },
+  { code:'SAVE5', title:'$5.00 instant off', desc:'Valid on restaurants & grocery · Min $18', type:'flat', value:5, max:5, min:18 },
+  { code:'FREEDEL', title:'Free delivery fee', desc:'Waives delivery fee up to $3.99', type:'delivery', value:3.99, max:3.99, min:0 },
+  { code:'BURGER10', title:'$10 off Burger Week', desc:'Featured combo orders over $24', type:'flat', value:10, max:10, min:24 },
+];
+
+/* =========================================================
+   STATE & LOCALSTORAGE PERSISTENCE
+   ========================================================= */
+const STORAGE_KEY = 'rappi_consumer_state_v1';
+
+const DEFAULT_STATE = {
+  screen: 'splash',
+  history: ['splash'],
+  histIdx: 0,
+  onboardingStep: 0,
+  isLoggedIn: true,
+  authPhone: '+1 (555) 284-9102',
+  userProfile: {
+    name: 'Sofia Mendoza',
+    email: 'sofia.mendoza@email.com',
+    phone: '+1 (555) 284-9102',
+    notifications: true,
+    locationSharing: true,
+    biometricLock: false,
+  },
+  selectedAddressId: 'addr_home',
+  savedAddresses: [
+    { id:'addr_home', label:'Home', street:'742 Evergreen Terrace, Apt 4B', city:'Downtown', note:'Call lobby buzzer #04' },
+    { id:'addr_work', label:'Work Studio', street:'210 Market Street, Fl 6', city:'Financial District', note:'Drop at reception desk' },
+    { id:'addr_mom', label:'Parents House', street:'118 Oakridge Ave', city:'Westside', note:'Leave at side porch' },
+  ],
+  selectedStoreId: 'st_burger',
+  selectedItemId: 'm_b1',
+  selectedCategory: 'All',
+  selectedAisle: 'All',
+  searchQuery: '',
+  favorites: ['st_burger', 'st_pizza', 'st_market'],
+  grocerySwaps: {}, // outOfStockId -> replacementId
+  cart: [
+    { uid:'c1', storeId:'st_burger', storeName:'Smash Bros Burger Co.', itemId:'m_b1', name:'Double Smash Classic', price:12.90, qty:1, img:IMG.burger, options:'Medium Well · Extra Cheddar', type:'food' },
+    { uid:'c2', storeId:'st_burger', storeName:'Smash Bros Burger Co.', itemId:'m_b3', name:'Crispy Truffle Fries', price:5.40, qty:1, img:IMG.burger, options:'Garlic Aioli Dip', type:'food' },
+  ],
+  appliedCoupon: 'RAPPI20',
+  tipPct: 10,
+  deliverySlot: 'priority',
+  handoverNote: 'Meet at door · QR Verification',
+  paymentMethods: [
+    { id:'pm_visa', brand:'Visa', label:'•••• 4821', sub:'Expires 09/28', icon:'💳' },
+    { id:'pm_mc', brand:'Mastercard', label:'•••• 9104', sub:'Expires 03/27', icon:'💳' },
+    { id:'pm_apple', brand:'Apple Pay', label:'Express Touch', sub:'Default mobile wallet', icon:'📱' },
+    { id:'pm_cash', brand:'Cash on Delivery', label:'Pay rider', sub:'Exact change appreciated', icon:'💵' },
+  ],
+  selectedPaymentId: 'pm_visa',
+  useWalletCredits: false,
+  prime: { active: false, plan: 'monthly', totalSaved: 42.60 },
+  activeOrder: {
+    id: 'RP-84291',
+    storeName: 'Smash Bros Burger Co.',
+    storeImg: IMG.burger,
+    status: 'On the Way',
+    etaMins: 8,
+    progress: 68, // 0..100 route progress
+    placedAt: '9:22 AM',
+    total: 22.84,
+    pin: '4729',
+    rider: { name:'Mateo Silva', rating:4.94, deliveries:3480, vehicle:'E-Bike · #EB-204', phone:'+1 (555) 901-4420' },
+    items: [
+      { id:'chk_1', name:'Double Smash Classic', qty:1, img:IMG.burger, note:'No raw onion · Extra cheddar' },
+      { id:'chk_2', name:'Crispy Truffle Fries', qty:1, img:IMG.burger, note:'Garlic aioli on side' },
+      { id:'chk_3', name:'Iced Vanilla Cold Brew', qty:1, img:IMG.coffee, note:'Sealed cold cup lid' },
+    ]
+  },
+  checklistStates: { chk_1: true, chk_2: true, chk_3: false },
+  qrVerified: false,
+  qrVerifiedAt: null,
+  tempLog: {
+    sealIntact: true,
+    bagId: 'THERM-B14',
+    hotDispatch: 68.4,
+    hotArrival: 64.2,
+    coldDispatch: 4.1,
+    coldArrival: 5.3,
+    history: [
+      { time:'9:26 AM', label:'Kitchen Seal Check', hot:68.4, cold:4.1 },
+      { time:'9:33 AM', label:'Mid-Route Sensor', hot:66.1, cold:4.8 },
+      { time:'9:39 AM', label:'Near Arrival Check', hot:64.2, cold:5.3 },
+    ]
+  },
+  orderRating: { stars: 0, packaging: [], comment: '', tipBump: 0, submitted: false },
+  riderChat: [
+    { from:'them', text:'Hi Sofia! Just picked up your sealed order from Smash Bros. Everything is inside the thermal bag.', time:'9:27 AM' },
+    { from:'them', text:'I am 8 minutes away on Market St. Please keep your QR code ready for handover!', time:'9:38 AM' },
+  ],
+  chatbotMessages: [
+    { from:'them', text:'Hi Sofia! I’m Rappi Instant Care. Need help with active order #RP-84291 or something else?', time:'Now' },
+  ],
+  liveAgentMessages: [
+    { from:'them', text:'Hello Sofia, this is Camila R. from Senior Support. I’ve pulled up order #RP-84291 and your latest check logs. How can I make this right?', time:'Now' },
+  ],
+  orderHistory: [
+    { id:'RP-83904', storeName:'Napoli Wood Oven', storeId:'st_pizza', date:'Dec 26 · 7:45 PM', total:31.20, status:'Delivered', img:IMG.pizza, items:[{ name:'Margherita Verace', qty:1, price:15.20, img:IMG.pizza, itemId:'m_p1' }, { name:'Spicy Diavola Honey', qty:1, price:17.80, img:IMG.pizza, itemId:'m_p2' }] },
+    { id:'RP-83412', storeName:'Rappi Turbo Market', storeId:'st_market', date:'Dec 23 · 11:10 AM', total:18.96, status:'Delivered', img:IMG.grocery, items:[{ name:'Organic Hass Avocados (4pk)', qty:2, price:4.99, img:IMG.produce, itemId:'g_1' }, { name:'Whole Grain Country Loaf', qty:1, price:5.29, img:IMG.bakery, itemId:'g_4' }] },
+    { id:'RP-82877', storeName:'La Calle Taquería', storeId:'st_tacos', date:'Dec 19 · 8:18 PM', total:21.40, status:'Refunded', img:IMG.tacos, items:[{ name:'Al Pastor Street Tacos (4)', qty:1, price:11.50, img:IMG.tacos, itemId:'m_t1' }] },
+  ],
+  refundRequests: [
+    {
+      id:'REF-1042', orderId:'RP-82877', storeName:'La Calle Taquería',
+      reason:'Missing side item', method:'Rappi Wallet Credit', amount:6.50,
+      step:3, date:'Dec 19 · 8:32 PM',
+      steps:['Request Submitted','Smart Verification','Approved','Credited to Wallet']
+    }
+  ],
+  refundDraftOrderId: 'RP-84291',
+  walletBalance: 24.50,
+  walletTransactions: [
+    { id:'tx_1', title:'Cashback · Napoli Wood Oven', date:'Dec 26', amount:1.56, type:'in' },
+    { id:'tx_2', title:'Refund · REF-1042', date:'Dec 19', amount:6.50, type:'in' },
+    { id:'tx_3', title:'Wallet Top-Up · Visa ••4821', date:'Dec 15', amount:25.00, type:'in' },
+    { id:'tx_4', title:'Order Payment · RP-82100', date:'Dec 12', amount:-8.56, type:'out' },
+  ],
+};
+
+function cloneObj(obj) {
+  try {
+    return typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+  } catch (e) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return cloneObj(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...cloneObj(DEFAULT_STATE),
+      ...parsed,
+      userProfile: { ...DEFAULT_STATE.userProfile, ...(parsed.userProfile || {}) },
+      prime: { ...DEFAULT_STATE.prime, ...(parsed.prime || {}) },
+      tempLog: { ...DEFAULT_STATE.tempLog, ...(parsed.tempLog || {}) },
+      orderRating: { ...DEFAULT_STATE.orderRating, ...(parsed.orderRating || {}) },
+      activeOrder: parsed.activeOrder ? { ...DEFAULT_STATE.activeOrder, ...parsed.activeOrder } : DEFAULT_STATE.activeOrder,
+    };
+  } catch (e) {
+    return cloneObj(DEFAULT_STATE);
+  }
+}
+
+let state = loadState();
+let routeTimer = null;
+let toastTimer = null;
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function nowTime() {
+  const d = new Date();
+  let h = d.getHours(); const m = String(d.getMinutes()).padStart(2,'0');
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${m} ${ap}`;
+}
+
+function money(n) { return '$' + Number(n || 0).toFixed(2); }
+
+/* Navigation Engine */
+function go(screenId, opts = {}) {
+  if (!SCREENS.some(s => s.id === screenId)) return;
+  if (state.screen === screenId && !opts.force) { render(); return; }
+  if (!opts.skipHistory) {
+    const trimmed = state.history.slice(0, state.histIdx + 1);
+    if (trimmed[trimmed.length - 1] !== screenId) {
+      trimmed.push(screenId);
+      if (trimmed.length > 60) trimmed.shift();
+      state.history = trimmed;
+      state.histIdx = state.history.length - 1;
+    }
+  }
+  state.screen = screenId;
+  saveState();
+  toggleScreenMap(false);
+  render();
+  const sc = document.querySelector('.screen-scroll');
+  if (sc) sc.scrollTop = 0;
+}
+
+function goBack() {
+  if (document.getElementById('screenMapBackdrop')?.classList.contains('open')) {
+    toggleScreenMap(false); return true;
+  }
+  if (document.getElementById('modalBackdrop')?.classList.contains('open')) {
+    closeModal(); return true;
+  }
+  if (state.histIdx > 0) {
+    state.histIdx -= 1;
+    state.screen = state.history[state.histIdx];
+    saveState();
+    render();
+    return true;
+  }
+  if (state.screen !== 'home') {
+    go('home');
+    return true;
+  }
+  return false;
+}
+
+function goForward() {
+  if (state.histIdx < state.history.length - 1) {
+    state.histIdx += 1;
+    state.screen = state.history[state.histIdx];
+    saveState();
+    render();
+  }
+}
+
+// Expose back handler to native Android host
+window.RappiNav = {
+  back: () => goBack() ? 'handled' : 'exit',
+  go: (id) => { go(id); return 'ok'; },
+};
+
+function getSelectedAddress() {
+  return state.savedAddresses.find(a => a.id === state.selectedAddressId) || state.savedAddresses[0];
+}
+function getStore(id) {
+  return STORES.find(s => s.id === id) || STORES[0];
+}
+function getItemById(id) {
+  for (const s of STORES) {
+    const found = s.items.find(i => i.id === id);
+    if (found) return { store: s, item: found };
+  }
+  return { store: STORES[0], item: STORES[0].items[0] };
+}
+function getCartCount() {
+  return state.cart.reduce((sum, it) => sum + it.qty, 0);
+}
+function getCartTotals() {
+  const subtotal = state.cart.reduce((s, it) => s + it.price * it.qty, 0);
+  const baseDelivery = subtotal > 0 ? (state.deliverySlot === 'priority' ? 3.49 : state.deliverySlot === 'standard' ? 1.99 : 0.99) : 0;
+  const serviceFee = subtotal > 0 ? +(Math.min(2.99, subtotal * 0.06)).toFixed(2) : 0;
+  let deliveryFee = (state.prime.active && subtotal >= 12) ? 0 : baseDelivery;
+  let discount = 0;
+  let couponObj = COUPONS.find(c => c.code === state.appliedCoupon);
+  if (couponObj && subtotal >= couponObj.min && subtotal > 0) {
+    if (couponObj.type === 'percent') discount = Math.min(couponObj.max, subtotal * couponObj.value / 100);
+    else if (couponObj.type === 'flat') discount = Math.min(subtotal, couponObj.value);
+    else if (couponObj.type === 'delivery') discount = Math.min(deliveryFee, couponObj.value);
+  }
+  const tip = subtotal > 0 ? +(subtotal * state.tipPct / 100).toFixed(2) : 0;
+  const preWallet = Math.max(0, subtotal + deliveryFee + serviceFee + tip - discount);
+  const walletUsed = state.useWalletCredits ? Math.min(state.walletBalance, preWallet) : 0;
+  const total = Math.max(0, preWallet - walletUsed);
+  return { subtotal, baseDelivery, deliveryFee, serviceFee, discount, couponObj, tip, walletUsed, total };
+}
+
+function addToCart(storeId, itemId, qty = 1, options = '') {
+  const store = getStore(storeId);
+  const item = store.items.find(i => i.id === itemId);
+  if (!item) return;
+  const existing = state.cart.find(c => c.itemId === itemId && (c.options || '') === options);
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    state.cart.push({
+      uid: 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      storeId: store.id, storeName: store.name, itemId: item.id,
+      name: item.name, price: item.price, qty, img: item.img, options, type: store.type
+    });
+  }
+  saveState();
+  toast(`Added ${item.name} to cart`);
+  renderChromeOnly();
+}
+
+function updateCartQty(uid, delta) {
+  const idx = state.cart.findIndex(c => c.uid === uid);
+  if (idx === -1) return;
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function toggleFav(storeId, e) {
+  if (e) e.stopPropagation();
+  const idx = state.favorites.indexOf(storeId);
+  if (idx >= 0) {
+    state.favorites.splice(idx, 1);
+    toast('Removed from Favorites');
+  } else {
+    state.favorites.push(storeId);
+    toast('Saved to Favorites');
+  }
+  saveState();
+  render();
+}
+
+/* Modal / Drawer helpers */
+function toggleScreenMap(show) {
+  const el = document.getElementById('screenMapBackdrop');
+  if (!el) return;
+  const willOpen = typeof show === 'boolean' ? show : !el.classList.contains('open');
+  if (willOpen) {
+    renderScreenMap();
+    el.classList.add('open');
+  } else {
+    el.classList.remove('open');
+  }
+}
+
+function renderScreenMap() {
+  const groups = [...new Set(SCREENS.map(s => s.group))];
+  const backBtn = document.getElementById('mapBackBtn');
+  const fwdBtn = document.getElementById('mapFwdBtn');
+  if (backBtn) backBtn.disabled = state.histIdx <= 0;
+  if (fwdBtn) fwdBtn.disabled = state.histIdx >= state.history.length - 1;
+  document.getElementById('screenMapBody').innerHTML = groups.map(g => `
+    <div class="map-group-title">${g}</div>
+    <div class="map-grid">
+      ${SCREENS.filter(s => s.group === g).map(s => `
+        <button class="map-item ${state.screen === s.id ? 'active' : ''}" onclick="go('${s.id}')">
+          <span class="map-num">${s.num}</span>
+          <span>${s.name}</span>
+        </button>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+function openCouponDrawer() {
+  const t = getCartTotals();
+  openModal('Apply a Coupon', `
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <input class="input" id="couponInput" placeholder="Enter code (e.g. RAPPI20)" value="${state.appliedCoupon || ''}" style="text-transform:uppercase;">
+      <button class="btn btn-primary btn-sm" onclick="applyCouponCode(document.getElementById('couponInput').value)">Apply</button>
+    </div>
+    ${COUPONS.map(c => {
+      const active = state.appliedCoupon === c.code;
+      const eligible = t.subtotal >= c.min;
+      return `
+        <div class="coupon-card ${active ? 'applied' : ''}">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge ${active ? 'badge-green' : 'badge-orange'}">${c.code}</span>
+              ${active ? `<span class="tiny" style="color:var(--green);font-weight:800;">APPLIED</span>` : ''}
+            </div>
+            <div style="font-size:14px;font-weight:800;margin-top:5px;">${c.title}</div>
+            <div class="tiny">${c.desc}</div>
+          </div>
+          <button class="btn ${active ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="${active ? "removeCoupon()" : `applyCouponCode('${c.code}')`}">
+            ${active ? 'Remove' : (eligible ? 'Apply' : `Min ${money(c.min)}`)}
+          </button>
+        </div>
+      `;
+    }).join('')}
+  `);
+}
+
+function applyCouponCode(raw) {
+  const code = String(raw || '').trim().toUpperCase();
+  const c = COUPONS.find(x => x.code === code);
+  if (!c) { toast('Code not recognized. Try RAPPI20 or SAVE5.'); return; }
+  state.appliedCoupon = c.code;
+  saveState();
+  closeModal();
+  toast(`Coupon ${c.code} applied!`);
+  render();
+}
+function removeCoupon() {
+  state.appliedCoupon = null;
+  saveState();
+  closeModal();
+  toast('Coupon removed');
+  render();
+}
+
+function openSwapModal(outItemId) {
+  const market = getStore('st_market');
+  const orig = market.items.find(i => i.id === outItemId);
+  const candidates = market.items.filter(i => i.stock === 'in' && i.id !== outItemId);
+  openModal('Swap with Similar Item', `
+    <div class="card-warm" style="display:flex;gap:10px;align-items:center;margin-bottom:14px;">
+      ${imgTag(orig.img, orig.name, '', 'width:52px;height:52px;border-radius:10px;')}
+      <div>
+        <span class="badge badge-red">OUT OF STOCK</span>
+        <div style="font-size:13px;font-weight:800;margin-top:2px;">${orig.name}</div>
+        <div class="tiny">${orig.unit} · ${money(orig.price)}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:var(--text-2);margin-bottom:8px;">Best In-Stock Matches</div>
+    ${candidates.slice(0, 4).map(alt => `
+      <div class="row-item" style="margin-bottom:8px;">
+        ${imgTag(alt.img, alt.name, '', 'width:54px;height:54px;border-radius:12px;')}
+        <div class="row-main">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge badge-green">IN STOCK</span>
+            ${alt.id === orig.swapId ? `<span class="badge badge-orange">Best Match</span>` : ''}
+          </div>
+          <div class="row-title" style="margin-top:2px;">${alt.name}</div>
+          <div class="row-sub">${alt.unit} · <strong>${money(alt.price)}</strong></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="confirmSwap('${outItemId}','${alt.id}')">Swap</button>
+      </div>
+    `).join('')}
+  `);
+}
+
+function confirmSwap(origId, altId) {
+  state.grocerySwaps[origId] = altId;
+  const { item } = getItemById(altId);
+  addToCart('st_market', altId, 1, 'Smart swap selection');
+  closeModal();
+  toast(`Swapped with ${item.name}`);
+  render();
+}
+
+function openAddAddressModal() {
+  openModal('Add New Address', `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <label class="tiny" style="font-weight:700;">Label</label>
+      <input class="input" id="newAddrLabel" placeholder="e.g. Gym, Partner's Place">
+      <label class="tiny" style="font-weight:700;">Street Address</label>
+      <input class="input" id="newAddrStreet" placeholder="e.g. 540 Pine Street, Apt 12">
+      <label class="tiny" style="font-weight:700;">Neighborhood / City</label>
+      <input class="input" id="newAddrCity" placeholder="e.g. Midtown">
+      <label class="tiny" style="font-weight:700;">Delivery Instructions</label>
+      <input class="input" id="newAddrNote" placeholder="Gate code, lobby drop-off...">
+      <button class="btn btn-primary btn-block" style="margin-top:6px;" onclick="saveNewAddress()">Save Address</button>
+    </div>
+  `);
+}
+function saveNewAddress() {
+  const label = document.getElementById('newAddrLabel').value.trim();
+  const street = document.getElementById('newAddrStreet').value.trim();
+  const city = document.getElementById('newAddrCity').value.trim() || 'Downtown';
+  const note = document.getElementById('newAddrNote').value.trim();
+  if (!label || !street) { toast('Enter label and street address'); return; }
+  const id = 'addr_' + Date.now();
+  state.savedAddresses.push({ id, label, street, city, note });
+  state.selectedAddressId = id;
+  saveState();
+  closeModal();
+  toast(`Saved "${label}"`);
+  render();
+}
+
+function openAddCardModal() {
+  openModal('Add Payment Card', `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <label class="tiny" style="font-weight:700;">Card Brand</label>
+      <select class="input" id="cardBrand"><option>Visa</option><option>Mastercard</option><option>Amex</option></select>
+      <label class="tiny" style="font-weight:700;">Last 4 Digits (Demo)</label>
+      <input class="input" id="cardLast4" maxlength="4" placeholder="e.g. 7391">
+      <label class="tiny" style="font-weight:700;">Expiry</label>
+      <input class="input" id="cardExp" placeholder="11/29">
+      <button class="btn btn-primary btn-block" style="margin-top:6px;" onclick="saveNewCard()">Save Card</button>
+    </div>
+  `);
+}
+function saveNewCard() {
+  const brand = document.getElementById('cardBrand').value;
+  const last4 = (document.getElementById('cardLast4').value.replace(/\D/g,'') || '7391').slice(-4);
+  const exp = document.getElementById('cardExp').value.trim() || '11/29';
+  const id = 'pm_' + Date.now();
+  state.paymentMethods.unshift({ id, brand, label:`•••• ${last4}`, sub:`Expires ${exp}`, icon:'💳' });
+  state.selectedPaymentId = id;
+  saveState();
+  closeModal();
+  toast(`${brand} •••• ${last4} added`);
+  render();
+}
+
+function openTopUpModal() {
+  openModal('Add Funds to Wallet', `
+    <div class="muted" style="margin-bottom:12px;">Instant zero-fee top-up to your Rappi Wallet balance (${money(state.walletBalance)}).</div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      ${[10, 25, 50, 100].map(amt => `<button class="btn btn-outline" onclick="topUpWallet(${amt})">+ ${money(amt)}</button>`).join('')}
+    </div>
+    <button class="btn btn-soft btn-block" onclick="topUpWallet(15)">Apply Bonus Demo Credit (+$15.00)</button>
+  `);
+}
+function topUpWallet(amt) {
+  state.walletBalance = +(state.walletBalance + amt).toFixed(2);
+  state.walletTransactions.unshift({
+    id:'tx_' + Date.now(), title:`Wallet Top-Up`, date:'Just now', amount:amt, type:'in'
+  });
+  saveState();
+  closeModal();
+  toast(`+${money(amt)} added to Rappi Wallet`);
+  render();
+}
+
+/* Reusable Topbar & Map Button */
+function topbar(title, backTarget = null, subtitle = '', extraRight = '') {
+  return `<div class="topbar">
+    <button class="icon-btn" onclick="${backTarget ? `go('${backTarget}')` : 'goBack()'}" aria-label="Back">${ICO.back}</button>
+    <div class="topbar-title">${title}${subtitle ? `<span class="topbar-sub">${subtitle}</span>` : ''}</div>
+    ${extraRight}
+    <button class="map-trigger in-header" onclick="toggleScreenMap(true)" title="Open Screen Map">${ICO.grid}<span>35</span></button>
+  </div>`;
+}
+
+/* Deterministic crisp SVG QR code */
+function qrSvg(codeText = 'RP-84291') {
+  const n = 21;
+  let hash = 0;
+  for (let i = 0; i < codeText.length; i++) hash = ((hash << 5) - hash) + codeText.charCodeAt(i);
+  const cell = 8, size = n * cell + 16;
+  let rects = '';
+  const isFinder = (r, c) =>
+    (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+  const finderFill = (r, c, sr, sc) => {
+    const lr = r - sr, lc = c - sc;
+    return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+  };
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      let dark = false;
+      if (r < 7 && c < 7) dark = finderFill(r, c, 0, 0);
+      else if (r < 7 && c >= n - 7) dark = finderFill(r, c, 0, n - 7);
+      else if (r >= n - 7 && c < 7) dark = finderFill(r, c, n - 7, 0);
+      else if (r === 6 || c === 6) dark = (r + c) % 2 === 0;
+      else {
+        const seed = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 12.9898) * 43758.5453);
+        dark = (seed - Math.floor(seed)) > 0.48;
+      }
+      if (dark) rects += `<rect x="${8 + c * cell}" y="${8 + r * cell}" width="${cell}" height="${cell}" rx="1.2" fill="#18181B"/>`;
+    }
+  }
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verification QR code for ${escapeAttr(codeText)}">
+    <rect width="${size}" height="${size}" rx="14" fill="#FFFFFF"/>
+    ${rects}
+    <rect x="${size/2 - 18}" y="${size/2 - 18}" width="36" height="36" rx="10" fill="#FF441F" stroke="#FFFFFF" stroke-width="3"/>
+    <g transform="translate(${size/2 - 13}, ${size/2 - 6})">${rappiLogo('#FFFFFF', 26)}</g>
+  </svg>`;
+}
+
+/* =========================================================
+   RENDERERS FOR ALL 35 SCREENS
+   ========================================================= */
+function storeCardHtml(s, compact = false) {
+  const isFav = state.favorites.includes(s.id);
+  const feeLabel = state.prime.active ? `<span style="color:var(--orange);font-weight:800;">Prime $0</span>` : (s.fee === 0 ? `<span style="color:var(--green);font-weight:800;">Free</span>` : money(s.fee));
+  const openAction = s.type === 'grocery' ? `state.selectedStoreId='${s.id}';go('grocery_aisle')` : `state.selectedStoreId='${s.id}';go('restaurant')`;
+  return `<div class="store-card" style="${compact ? 'min-width:248px;max-width:248px;' : 'margin-bottom:13px;'}" onclick="${openAction}">
+    <div style="position:relative;">
+      ${imgTag(s.img, s.name, 'store-media', compact ? 'height:122px;' : 'height:142px;')}
+      <div class="store-overlay">
+        <span class="badge ${s.promo.includes('Free') || s.promo.includes('Live') ? 'badge-green' : 'badge-dark'}">${s.promo}</span>
+        <button class="icon-btn light" style="width:34px;height:34px;" onclick="toggleFav('${s.id}', event)" aria-label="Save store">${isFav ? ICO.heartFill : ICO.heart}</button>
+      </div>
+    </div>
+    <div class="store-body">
+      <div class="store-title">
+        <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</span>
+        <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;flex-shrink:0;">${ICO.star}${s.rating}</span>
+      </div>
+      <div class="store-meta">
+        <span>${s.eta}</span><span>•</span><span>${feeLabel}</span><span>•</span><span>${s.dist}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderScreen() {
+  const id = state.screen;
+  const addr = getSelectedAddress();
+  const hasTab = ['home','search','orders','order_history','wallet','profile','cat_food','cat_grocery','cat_pharmacy','deals','favorites'].includes(id);
+  const cartCount = getCartCount();
+  const showCartBar = cartCount > 0 && !['splash','onboarding','login','cart','checkout','order_confirmed','qr_handover','chatbot','live_agent','rider_chat'].includes(id);
+  const scCls = `screen-scroll screen-enter ${hasTab ? 'has-tab' : ''} ${showCartBar ? 'has-cart' : ''}`;
+
+  switch (id) {
+    /* 1. SPLASH */
+    case 'splash': return `
+      <div class="splash-screen">
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="map-trigger in-header" style="background:rgba(0,0,0,0.22);" onclick="toggleScreenMap(true)">${ICO.grid}<span>Map · 35</span></button>
+        </div>
+        <div class="pulse-logo" style="margin:auto 0;">
+          <div style="display:flex;justify-content:center;margin-bottom:14px;">${rappiLogo('#FFFFFF', 108)}</div>
+          <div style="font-size:42px;font-weight:900;letter-spacing:-0.04em;line-height:1;">Rappi</div>
+          <div style="font-size:15px;opacity:0.92;margin-top:10px;font-weight:500;">Food, groceries & essentials delivered in minutes</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-block" style="background:#fff;color:var(--orange);" onclick="go('onboarding')">Get Started</button>
+          <button class="btn btn-block" style="background:rgba(255,255,255,0.18);color:#fff;" onclick="go('home')">Jump to Home Feed</button>
+        </div>
+      </div>`;
+
+    /* 2. ONBOARDING */
+    case 'onboarding': {
+      const slides = [
+        { img:IMG.burger, badge:'Fast Delivery', title:'Cravings at your door in 20 minutes', desc:'Order from top local restaurants with insulated thermal bags and live GPS route tracking.' },
+        { img:IMG.produce, badge:'Live Stock', title:'Groceries with real-time aisle status', desc:'Check In Stock and Low Stock tags live, or tap once to swap an out-of-stock pick with a match.' },
+        { img:IMG.pharmacy, badge:'Verified Care', title:'QR handover & 24/7 instant support', desc:'Confirm items with a digital checklist, verify delivery by QR code, and resolve issues in seconds.' },
+      ];
+      const cur = slides[state.onboardingStep % 3];
+      return `
+        <div class="${scCls}" style="display:flex;flex-direction:column;padding-bottom:24px;">
+          <div class="pad flex-between">
+            ${rappiLogo('#FF441F', 46)}
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="link-btn" onclick="go('home')">Skip</button>
+              <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+            </div>
+          </div>
+          <div style="padding:0 16px;flex:1;display:flex;flex-direction:column;justify-content:center;">
+            ${imgTag(cur.img, cur.title, '', 'height:290px;border-radius:26px;box-shadow:var(--shadow-md);')}
+            <div style="margin-top:22px;text-align:center;">
+              <span class="badge badge-orange">${cur.badge}</span>
+              <h1 style="font-size:24px;font-weight:900;letter-spacing:-0.03em;margin:10px 0 8px;line-height:1.18;">${cur.title}</h1>
+              <p class="muted" style="font-size:14px;line-height:1.5;margin:0 8px;">${cur.desc}</p>
+            </div>
+            <div class="flex-center" style="margin:20px 0;">
+              ${slides.map((_,i)=>`<button onclick="state.onboardingStep=${i};render()" style="border:none;height:7px;width:${i===state.onboardingStep%3?'28px':'8px'};border-radius:99px;background:${i===state.onboardingStep%3?'var(--orange)':'#E2DDD7'};cursor:pointer;transition:all .2s;"></button>`).join('')}
+            </div>
+          </div>
+          <div class="pad-x">
+            <button class="btn btn-primary btn-block" onclick="${state.onboardingStep < 2 ? 'state.onboardingStep++;render()' : "go('login')"}">
+              ${state.onboardingStep < 2 ? 'Continue' : 'Create Account / Sign In'}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    /* 3. LOGIN / PHONE OTP */
+    case 'login': return `
+      ${topbar('Sign In', 'onboarding')}
+      <div class="${scCls} pad">
+        <div style="margin:8px 0 18px;">
+          ${rappiLogo('#FF441F', 48)}
+          <h1 style="font-size:24px;font-weight:900;letter-spacing:-0.03em;margin:12px 0 4px;">Enter your phone</h1>
+          <div class="muted" style="font-size:13px;">We’ll send a 4-digit verification code to secure your deliveries.</div>
+        </div>
+        <label class="tiny" style="font-weight:700;">Mobile Number</label>
+        <div style="display:flex;gap:8px;margin:6px 0 18px;">
+          <input class="input" style="width:76px;text-align:center;font-weight:800;" value="+1" readonly>
+          <input class="input" id="loginPhone" value="${state.authPhone.replace(/^\+1\s*/,'')}" placeholder="(555) 284-9102">
+        </div>
+        <div class="card-warm" style="text-align:center;">
+          <div class="tiny" style="font-weight:800;text-transform:uppercase;letter-spacing:.05em;">Verification Code</div>
+          <div class="otp-row">
+            <input class="otp-box" maxlength="1" value="4">
+            <input class="otp-box" maxlength="1" value="8">
+            <input class="otp-box" maxlength="1" value="2">
+            <input class="otp-box" maxlength="1" value="1">
+          </div>
+          <div class="tiny">Demo code auto-filled · Resend in 0:24</div>
+        </div>
+        <button class="btn btn-primary btn-block" style="margin-top:20px;" onclick="state.isLoggedIn=true;state.authPhone='+1 '+document.getElementById('loginPhone').value;saveState();toast('Phone verified!');go('location')">Verify & Continue</button>
+        <button class="btn btn-outline btn-block" style="margin-top:10px;" onclick="go('home')">Continue as Guest (${state.userProfile.name})</button>
+      </div>`;
+
+    /* 4. LOCATION PICKER */
+    case 'location': return `
+      ${topbar('Choose Delivery Spot', 'login', 'Tap pin to move')}
+      <div class="${scCls}">
+        <div style="padding:12px 16px 0;">
+          <input class="input" placeholder="Search street, apt, or landmark..." value="${escapeAttr(addr.street)}" oninput="state.locationQuery=this.value">
+        </div>
+        <div style="padding:12px 16px;">
+          <div class="route-wrap" style="height:260px;">
+            <svg viewBox="0 0 380 260" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="380" height="260" fill="#F2EFE9"/>
+              <path d="M0 70 H380 M0 155 H380 M0 218 H380 M75 0 V260 M190 0 V260 M300 0 V260" stroke="#FFFFFF" stroke-width="14"/>
+              <path d="M0 70 H380 M190 0 V260" stroke="#E8E3DC" stroke-width="2" stroke-dasharray="6 6"/>
+              <rect x="92" y="88" width="80" height="50" rx="8" fill="#E3F2E6"/>
+              <rect x="208" y="16" width="76" height="40" rx="8" fill="#EAE6DE"/>
+              <rect x="208" y="88" width="76" height="50" rx="8" fill="#EAE6DE"/>
+              <rect x="92" y="172" width="80" height="34" rx="8" fill="#EAE6DE"/>
+              <text x="108" y="117" font-size="10" fill="#2E7D4F" font-weight="700">Central Park</text>
+              <circle cx="190" cy="140" r="28" fill="rgba(255,68,31,0.14)"/>
+              <circle cx="190" cy="140" r="7" fill="#FF441F"/>
+              <g transform="translate(172, 92)">
+                <path d="M18 0C8.1 0 0 8.1 0 18c0 12.5 18 28 18 28s18-15.5 18-28C36 8.1 27.9 0 18 0z" fill="#FF441F"/>
+                <circle cx="18" cy="18" r="7" fill="#fff"/>
+              </g>
+            </svg>
+            <div style="position:absolute;bottom:10px;left:10px;right:10px;background:#fff;border-radius:12px;padding:9px 12px;box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-size:12px;font-weight:800;">${addr.label} · ${addr.city}</div>
+                <div class="tiny">${addr.street}</div>
+              </div>
+              <span class="badge badge-green">GPS Locked</span>
+            </div>
+          </div>
+        </div>
+        <div class="pad-x">
+          <div style="font-size:12px;font-weight:800;color:var(--text-2);margin-bottom:8px;">Quick Select Saved Places</div>
+          ${state.savedAddresses.map(a => `
+            <div class="row-item" style="${a.id===state.selectedAddressId?'border-color:var(--orange);background:var(--orange-soft);':''}" onclick="state.selectedAddressId='${a.id}';saveState();toast('Location set to ${a.label}');render()">
+              <div class="row-icon">${ICO.map}</div>
+              <div class="row-main"><div class="row-title">${a.label}</div><div class="row-sub">${a.street}</div></div>
+              ${a.id===state.selectedAddressId ? `<span class="badge badge-orange">Selected</span>` : ''}
+            </div>
+          `).join('')}
+          <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="go('home')">Confirm Location & Browse</button>
+          <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="go('addresses')">Manage Saved Addresses</button>
+        </div>
+      </div>`;
+
+    /* 5. SAVED ADDRESSES */
+    case 'addresses': return `
+      ${topbar('Saved Addresses', 'profile', `${state.savedAddresses.length} places`)}
+      <div class="${scCls} pad">
+        ${state.savedAddresses.map(a => `
+          <div class="card" style="margin-bottom:10px;${a.id===state.selectedAddressId?'border-color:var(--orange);background:var(--orange-soft);':''}">
+            <div class="flex-between">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;" onclick="state.selectedAddressId='${a.id}';saveState();toast('Active address: ${a.label}');render()">
+                <div class="row-icon" style="background:#fff;">${ICO.map}</div>
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${a.label} ${a.id===state.selectedAddressId?'<span class="badge badge-orange" style="margin-left:4px;">Default</span>':''}</div>
+                  <div class="muted">${a.street}</div>
+                  <div class="tiny">${a.city}${a.note ? ' · ' + a.note : ''}</div>
+                </div>
+              </div>
+              ${state.savedAddresses.length > 1 ? `<button class="icon-btn" style="width:32px;height:32px;" onclick="state.savedAddresses=state.savedAddresses.filter(x=>x.id!=='${a.id}');if(state.selectedAddressId==='${a.id}')state.selectedAddressId=state.savedAddresses[0].id;saveState();render();" aria-label="Delete">✕</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+        <button class="btn btn-primary btn-block" onclick="openAddAddressModal()">+ Add New Address</button>
+      </div>`;
+
+    /* 6. HOME FEED */
+    case 'home': return `
+      <div class="topbar" style="padding:10px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;cursor:pointer;" onclick="go('location')">
+          <div style="width:34px;height:34px;border-radius:11px;background:var(--orange-soft);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${rappiLogo('#FF441F', 24)}</div>
+          <div style="min-width:0;">
+            <div style="font-size:11px;color:var(--text-3);font-weight:700;">Deliver to ▾</div>
+            <div style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${addr.label} · ${addr.street}</div>
+          </div>
+        </div>
+        <button class="badge ${state.prime.active?'badge-orange':'badge-dark'}" style="border:none;cursor:pointer;padding:6px 9px;" onclick="go('prime')">${state.prime.active?'PRIME':'Try Prime'}</button>
+        <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+      </div>
+      <div class="${scCls}">
+        <div style="padding:10px 16px 6px;">
+          <div class="search-pill" onclick="go('search')">${ICO.search}<span>Search burgers, groceries, pharmacy...</span></div>
+        </div>
+
+        ${state.activeOrder ? `
+          <div style="padding:8px 16px 4px;">
+            <div style="background:#18181B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="go('live_tracking')">
+              ${imgTag(state.activeOrder.storeImg, state.activeOrder.storeName, '', 'width:46px;height:46px;border-radius:12px;')}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;"></span>
+                  <span style="font-size:12px;font-weight:800;">${state.activeOrder.status} · ${state.activeOrder.etaMins} min</span>
+                </div>
+                <div style="font-size:11px;opacity:0.75;margin-top:2px;">${state.activeOrder.storeName} · Tap to track live</div>
+              </div>
+              <span class="badge" style="background:var(--orange);color:#fff;">Track</span>
+            </div>
+          </div>` : ''}
+
+        <!-- Quick Category Grid -->
+        <div class="quick-grid" style="margin-top:8px;">
+          <button class="quick-tile" onclick="go('cat_food')">${imgTag(IMG.burger,'Food')}<span>Food</span></button>
+          <button class="quick-tile" onclick="go('cat_grocery')">${imgTag(IMG.grocery,'Market')}<span>Turbo Market</span></button>
+          <button class="quick-tile" onclick="go('cat_pharmacy')">${imgTag(IMG.pharmacy,'Pharmacy')}<span>Pharmacy</span></button>
+          <button class="quick-tile" onclick="go('deals')">${imgTag(IMG.tacos,'Deals')}<span>Deals</span></button>
+          <button class="quick-tile" onclick="go('grocery_aisle')">${imgTag(IMG.produce,'Produce')}<span>Fresh Aisle</span></button>
+          <button class="quick-tile" onclick="state.selectedStoreId='st_cafe';go('restaurant')">${imgTag(IMG.coffee,'Coffee')}<span>Coffee</span></button>
+          <button class="quick-tile" onclick="state.selectedStoreId='st_green';go('restaurant')">${imgTag(IMG.salad,'Healthy')}<span>Healthy</span></button>
+          <button class="quick-tile" onclick="go('favorites')">${imgTag(IMG.pizza,'Favorites')}<span>Favorites</span></button>
+        </div>
+
+        <!-- Promo Hero Carousel -->
+        <div class="h-scroll" style="margin-top:10px;">
+          <div style="min-width:292px;border-radius:20px;overflow:hidden;position:relative;cursor:pointer;box-shadow:var(--shadow-sm);" onclick="go('spotlight')">
+            ${imgTag(IMG.burger,'Burger Week', '', 'height:142px;width:100%;')}
+            <div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(24,24,27,0.88) 0%,rgba(24,24,27,0.28) 100%);padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;">
+              <span class="badge" style="background:var(--orange);color:#fff;width:fit-content;">BURGER WEEK · 40% OFF</span>
+              <div>
+                <div style="font-size:19px;font-weight:900;line-height:1.15;">Smash combos under $15</div>
+                <div style="font-size:11px;opacity:0.9;margin-top:3px;">Use code BURGER10 · Ends tonight</div>
+              </div>
+            </div>
+          </div>
+          <div style="min-width:270px;border-radius:20px;overflow:hidden;position:relative;cursor:pointer;box-shadow:var(--shadow-sm);" onclick="go('grocery_aisle')">
+            ${imgTag(IMG.produce,'Turbo Market', '', 'height:142px;width:100%;')}
+            <div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(15,82,48,0.88) 0%,rgba(15,82,48,0.25) 100%);padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;">
+              <span class="badge" style="background:#fff;color:#0F5230;width:fit-content;">10-MIN GROCERY</span>
+              <div>
+                <div style="font-size:19px;font-weight:900;line-height:1.15;">Live aisle stock & smart swaps</div>
+                <div style="font-size:11px;opacity:0.9;margin-top:3px;">Fresh produce, bakery & dairy</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Order Tools Strip -->
+        <div class="chips-row" style="margin-top:10px;">
+          <button class="chip" onclick="go('checklist')">✓ Checklist</button>
+          <button class="chip" onclick="go('qr_handover')">QR Handover</button>
+          <button class="chip" onclick="go('temp_log')">Temp Check</button>
+          <button class="chip" onclick="go('deals')">Coupons</button>
+          <button class="chip" onclick="go('refund_tracker')">Refunds</button>
+        </div>
+
+        <div class="section-head">
+          <h2>Popular Near You</h2>
+          <button class="link-btn" onclick="go('cat_food')">See all</button>
+        </div>
+        <div class="h-scroll">
+          ${STORES.filter(s => s.type === 'food').slice(0, 4).map(s => storeCardHtml(s, true)).join('')}
+        </div>
+
+        <div class="section-head">
+          <h2>Express Groceries & Care</h2>
+          <button class="link-btn" onclick="go('cat_grocery')">Explore</button>
+        </div>
+        <div class="pad-x">
+          ${STORES.filter(s => s.type !== 'food').map(s => storeCardHtml(s, false)).join('')}
+        </div>
+      </div>`;
+
+    /* 7. GLOBAL SEARCH */
+    case 'search': {
+      const q = (state.searchQuery || '').toLowerCase().trim();
+      const allItems = STORES.flatMap(s => s.items.map(i => ({ ...i, store: s })));
+      const matchedStores = q ? STORES.filter(s => (s.name + ' ' + s.cuisine).toLowerCase().includes(q)) : STORES.slice(0, 4);
+      const matchedItems = q ? allItems.filter(i => (i.name + ' ' + (i.desc||'')).toLowerCase().includes(q)) : allItems.slice(0, 5);
+      return `
+        <div class="topbar">
+          <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;">
+            ${ICO.search}
+            <input id="globalSearchInput" style="border:none;background:transparent;outline:none;flex:1;font-size:14px;font-family:var(--font);" placeholder="Search dishes, stores, meds..." value="${escapeAttr(state.searchQuery)}" oninput="state.searchQuery=this.value;render()">
+            ${state.searchQuery ? `<button style="border:none;background:transparent;cursor:pointer;font-weight:800;color:var(--text-3);" onclick="state.searchQuery='';render()">✕</button>` : ''}
+          </div>
+          <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+        </div>
+        <div class="${scCls}">
+          <div class="chips-row" style="margin-top:10px;">
+            ${['Burger','Pizza','Sushi','Tacos','Avocado','Sourdough','Coffee','Vitamin'].map(tag => `
+              <button class="chip ${q===tag.toLowerCase()?'active':''}" onclick="state.searchQuery='${tag}';render()">${tag}</button>
+            `).join('')}
+          </div>
+          <div class="section-head" style="margin-top:10px;"><h2>${q ? 'Matching Stores' : 'Trending Stores'}</h2></div>
+          <div class="pad-x">
+            ${matchedStores.length ? matchedStores.map(s => `
+              <div class="row-item" onclick="state.selectedStoreId='${s.id}';go('${s.type==='grocery'?'grocery_aisle':'restaurant'}')">
+                ${imgTag(s.img, s.name, '', 'width:54px;height:54px;border-radius:12px;')}
+                <div class="row-main">
+                  <div class="row-title">${s.name}</div>
+                  <div class="row-sub">${s.cuisine} · ${s.eta} · ${ICO.star} ${s.rating}</div>
+                </div>
+                ${ICO.chevron}
+              </div>
+            `).join('') : `<div class="card-warm muted" style="text-align:center;">No stores match "${escapeAttr(state.searchQuery)}"</div>`}
+          </div>
+          <div class="section-head"><h2>${q ? 'Matching Items' : 'Popular Picks'}</h2></div>
+          <div class="pad-x">
+            ${matchedItems.map(i => `
+              <div class="row-item" onclick="addToCart('${i.store.id}','${i.id}',1)">
+                ${imgTag(i.img, i.name, '', 'width:52px;height:52px;border-radius:12px;')}
+                <div class="row-main">
+                  <div class="row-title">${i.name}</div>
+                  <div class="row-sub">${i.store.name} · <strong>${money(i.price)}</strong></div>
+                </div>
+                <span class="btn btn-soft btn-sm">+ Add</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* 8. FOOD & RESTAURANTS */
+    case 'cat_food': {
+      const cuisines = ['All','Burgers','Pizza','Sushi','Tacos','Healthy','Coffee'];
+      const list = STORES.filter(s => s.type === 'food' && (state.selectedCategory === 'All' || s.cuisine === state.selectedCategory));
+      return `
+        ${topbar('Food & Restaurants', 'home', `${list.length} open now`)}
+        <div class="${scCls}">
+          <div class="chips-row" style="padding-top:12px;">
+            ${cuisines.map(c => `<button class="chip ${state.selectedCategory===c?'active':''}" onclick="state.selectedCategory='${c}';render()">${c}</button>`).join('')}
+          </div>
+          <div class="pad-x" style="margin-top:6px;">
+            ${list.map(s => storeCardHtml(s)).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* 9. GROCERY / SUPERMARKET */
+    case 'cat_grocery': return `
+      ${topbar('Grocery & Supermarket', 'home', 'Turbo 10–15 min')}
+      <div class="${scCls}">
+        <div class="pad">
+          <div style="border-radius:20px;overflow:hidden;position:relative;cursor:pointer;" onclick="go('grocery_aisle')">
+            ${imgTag(IMG.grocery,'Turbo Market', '', 'height:150px;width:100%;')}
+            <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,82,48,0.9),rgba(15,82,48,0.25));padding:18px;color:#fff;display:flex;flex-direction:column;justify-content:center;">
+              <span class="badge" style="background:#fff;color:#0F5230;width:fit-content;">LIVE AISLE STOCK</span>
+              <h2 style="margin:8px 0 4px;font-size:21px;font-weight:900;">Rappi Turbo Market</h2>
+              <div style="font-size:12px;opacity:0.92;">Smart swap alerts when items run low · 10 min ETA</div>
+            </div>
+          </div>
+        </div>
+        <div class="section-head" style="margin-top:4px;"><h2>Shop by Aisle</h2><button class="link-btn" onclick="go('grocery_aisle')">View all</button></div>
+        <div class="pad-x grid-2">
+          ${[
+            { name:'Fresh Produce', img:IMG.produce, aisle:'Produce', note:'24 items in stock' },
+            { name:'Artisan Bakery', img:IMG.bakery, aisle:'Bakery', note:'Live swap ready' },
+            { name:'Dairy & Eggs', img:IMG.grocery, aisle:'Dairy', note:'Chilled pack' },
+            { name:'Cold Drinks', img:IMG.coffee, aisle:'Drinks', note:'Ice-cold delivery' },
+          ].map(a => `
+            <div class="card" style="padding:0;overflow:hidden;cursor:pointer;" onclick="state.selectedAisle='${a.aisle}';go('grocery_aisle')">
+              ${imgTag(a.img, a.name, '', 'height:92px;width:100%;')}
+              <div style="padding:9px 11px;">
+                <div style="font-size:13px;font-weight:800;">${a.name}</div>
+                <div class="tiny">${a.note}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+
+    /* 10. PHARMACY & ESSENTIALS */
+    case 'cat_pharmacy': {
+      const ph = getStore('st_pharmacy');
+      return `
+        ${topbar('Pharmacy & Essentials', 'home', '24/7 Open · Sealed Bags')}
+        <div class="${scCls}">
+          <div class="pad">
+            <div style="border-radius:20px;overflow:hidden;position:relative;">
+              ${imgTag(IMG.pharmacy,'Pharmacy', '', 'height:132px;width:100%;')}
+              <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(29,111,235,0.9),rgba(29,111,235,0.28));padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:center;">
+                <span class="badge" style="background:#fff;color:var(--blue);width:fit-content;">TAMPER-SEALED</span>
+                <div style="font-size:20px;font-weight:900;margin-top:6px;">${ph.name}</div>
+                <div style="font-size:12px;opacity:0.92;">${ph.eta} · Discreet & verified handover</div>
+              </div>
+            </div>
+          </div>
+          <div class="section-head" style="margin-top:0;"><h2>Quick Essentials</h2></div>
+          <div class="pad-x">
+            ${ph.items.map(i => `
+              <div class="row-item" onclick="addToCart('${ph.id}','${i.id}',1)">
+                ${imgTag(i.img, i.name, '', 'width:60px;height:60px;border-radius:12px;')}
+                <div class="row-main">
+                  <span class="badge badge-blue">${i.tag}</span>
+                  <div class="row-title" style="margin-top:2px;">${i.name}</div>
+                  <div class="row-sub">${i.desc}</div>
+                  <div style="font-size:13px;font-weight:800;margin-top:4px;">${money(i.price)}</div>
+                </div>
+                <button class="btn btn-primary btn-sm">+ Add</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* 11. DEALS & COUPONS HUB */
+    case 'deals': return `
+      ${topbar('Deals & Coupons Hub', 'home', 'Tap to apply to cart')}
+      <div class="${scCls} pad">
+        <div class="card" style="background:linear-gradient(135deg,#FF441F,#D92C0C);color:#fff;border:none;margin-bottom:14px;">
+          <div class="flex-between">
+            <div>
+              <span class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">FLASH DROP</span>
+              <div style="font-size:21px;font-weight:900;margin-top:6px;">Save up to 40% today</div>
+              <div style="font-size:12px;opacity:0.9;margin-top:2px;">Stackable with Rappi Prime free delivery</div>
+            </div>
+            <button class="btn btn-sm" style="background:#fff;color:var(--orange);" onclick="go('spotlight')">View</button>
+          </div>
+        </div>
+        ${COUPONS.map(c => {
+          const active = state.appliedCoupon === c.code;
+          return `
+            <div class="coupon-card ${active ? 'applied' : ''}">
+              <div>
+                <span class="badge ${active?'badge-green':'badge-orange'}">${c.code}</span>
+                <div style="font-size:15px;font-weight:800;margin-top:6px;">${c.title}</div>
+                <div class="tiny">${c.desc}</div>
+              </div>
+              <button class="btn ${active?'btn-green':'btn-primary'} btn-sm" onclick="applyCouponCode('${c.code}')">${active?'Applied ✓':'Apply'}</button>
+            </div>
+          `;
+        }).join('')}
+        <div class="section-head" style="margin:18px 0 10px;"><h2>Featured Offers</h2></div>
+        ${STORES.slice(0,3).map(s => storeCardHtml(s)).join('')}
+      </div>`;
+
+    /* 12. RESTAURANT PAGE */
+    case 'restaurant': {
+      const s = getStore(state.selectedStoreId);
+      const isFav = state.favorites.includes(s.id);
+      return `
+        <div class="${scCls}" style="position:relative;">
+          <div style="position:relative;">
+            ${imgTag(s.img, s.name, '', 'height:210px;width:100%;')}
+            <div class="topbar transparent" style="padding:12px 14px;">
+              <button class="icon-btn light" onclick="goBack()" aria-label="Back">${ICO.back}</button>
+              <div style="flex:1;"></div>
+              <button class="icon-btn light" onclick="toggleFav('${s.id}', event)" aria-label="Favorite">${isFav?ICO.heartFill:ICO.heart}</button>
+              <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+            </div>
+          </div>
+          <div style="padding:16px;margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;position:relative;">
+            <div class="flex-between">
+              <h1 style="font-size:21px;font-weight:900;letter-spacing:-0.02em;margin:0;">${s.name}</h1>
+              <span class="badge badge-orange">${s.promo}</span>
+            </div>
+            <div class="store-meta" style="margin-top:6px;">
+              <span style="display:inline-flex;align-items:center;gap:3px;font-weight:800;color:var(--text);">${ICO.star} ${s.rating} (${s.reviews})</span>
+              <span>•</span><span>${s.eta}</span>
+              <span>•</span><span>${state.prime.active ? 'Prime $0 fee' : money(s.fee) + ' fee'}</span>
+            </div>
+            <div class="divider"></div>
+            <h2 style="font-size:16px;font-weight:800;margin:0 0 10px;">Popular Menu Items</h2>
+            ${s.items.map(i => `
+              <div class="card" style="display:flex;gap:12px;margin-bottom:10px;cursor:pointer;" onclick="state.selectedStoreId='${s.id}';state.selectedItemId='${i.id}';go('customize')">
+                <div style="flex:1;min-width:0;">
+                  ${i.tag ? `<span class="badge badge-orange" style="margin-bottom:4px;">${i.tag}</span>` : ''}
+                  <div style="font-size:15px;font-weight:800;">${i.name}</div>
+                  <div class="muted" style="margin-top:3px;line-height:1.35;">${i.desc || i.unit || ''}</div>
+                  <div style="font-size:14px;font-weight:900;margin-top:8px;">${money(i.price)}</div>
+                </div>
+                <div style="position:relative;">
+                  ${imgTag(i.img, i.name, '', 'width:92px;height:92px;border-radius:14px;')}
+                  <button class="btn btn-primary btn-sm" style="position:absolute;right:6px;bottom:6px;padding:5px 10px;border-radius:99px;" onclick="event.stopPropagation();addToCart('${s.id}','${i.id}',1)">+ Add</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* 13. ITEM CUSTOMIZATION */
+    case 'customize': {
+      const s = getStore(state.selectedStoreId);
+      const item = s.items.find(i => i.id === state.selectedItemId) || s.items[0];
+      return `
+        <div class="${scCls}" style="position:relative;">
+          <div style="position:relative;">
+            ${imgTag(item.img, item.name, '', 'height:220px;width:100%;')}
+            <div class="topbar transparent" style="padding:12px 14px;">
+              <button class="icon-btn light" onclick="goBack()">${ICO.back}</button>
+              <div style="flex:1;"></div>
+              <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+            </div>
+          </div>
+          <div class="pad">
+            <span class="badge badge-orange">${s.name}</span>
+            <h1 style="font-size:21px;font-weight:900;margin:6px 0 4px;">${item.name}</h1>
+            <div class="muted" style="font-size:13px;line-height:1.45;">${item.desc || 'Freshly prepared to order and packed in an insulated thermal bag.'}</div>
+            <div class="divider"></div>
+            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">Preparation Style <span class="badge badge-orange">Required</span></div>
+            <div class="card-warm" style="padding:6px 12px;margin-bottom:14px;">
+              ${['Standard Signature Prep','Light Sauce / Less Salt','Extra Crispy / Well Done'].map((opt, idx) => `
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:${idx<2?'1px solid var(--border)':'none'};font-size:13px;font-weight:650;cursor:pointer;">
+                  <span>${opt}</span>
+                  <input type="radio" name="prepOpt" value="${opt}" ${idx===0?'checked':''} style="accent-color:var(--orange);width:18px;height:18px;">
+                </label>
+              `).join('')}
+            </div>
+            <div style="font-size:14px;font-weight:800;margin-bottom:8px;">Add Extras</div>
+            <div class="card-warm" style="padding:6px 12px;margin-bottom:14px;">
+              ${[{n:'Extra Cheese',p:1.50},{n:'Avocado Slices',p:2.00},{n:'House Garlic Aioli',p:0.95}].map((ex, idx) => `
+                <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:${idx<2?'1px solid var(--border)':'none'};font-size:13px;font-weight:650;cursor:pointer;">
+                  <span>${ex.n} <span class="tiny">(+${money(ex.p)})</span></span>
+                  <input type="checkbox" class="addonChk" value="${ex.n}" style="accent-color:var(--orange);width:18px;height:18px;">
+                </label>
+              `).join('')}
+            </div>
+            <div style="font-size:14px;font-weight:800;margin-bottom:6px;">Kitchen Note</div>
+            <input class="input" id="customNote" placeholder="Allergies, sauces on the side...">
+            <div class="flex-between" style="margin-top:18px;gap:12px;">
+              <div class="stepper">
+                <button class="step-btn" onclick="const el=document.getElementById('custQty');el.textContent=Math.max(1,+el.textContent-1)">−</button>
+                <span class="step-val" id="custQty">1</span>
+                <button class="step-btn orange" onclick="const el=document.getElementById('custQty');el.textContent=+el.textContent+1">+</button>
+              </div>
+              <button class="btn btn-primary" style="flex:1;" onclick="const q=+document.getElementById('custQty').textContent;const prep=document.querySelector('input[name=prepOpt]:checked')?.value||'';const ex=[...document.querySelectorAll('.addonChk:checked')].map(x=>x.value);const note=document.getElementById('customNote').value.trim();addToCart('${s.id}','${item.id}',q,[prep,...ex,note].filter(Boolean).join(' · '));go('cart');">Add to Cart · ${money(item.price)}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* 14. GROCERY AISLE (LIVE STOCK + SWAP) */
+    case 'grocery_aisle': {
+      const m = getStore('st_market');
+      const aisles = ['All','Produce','Bakery','Dairy','Drinks'];
+      const items = m.items.filter(i => state.selectedAisle === 'All' || i.aisle === state.selectedAisle);
+      return `
+        ${topbar('Rappi Turbo Aisle', 'cat_grocery', 'Live inventory updates')}
+        <div class="${scCls}">
+          <div class="chips-row" style="padding-top:12px;">
+            ${aisles.map(a => `<button class="chip ${state.selectedAisle===a?'active':''}" onclick="state.selectedAisle='${a}';render()">${a}</button>`).join('')}
+          </div>
+          <div class="pad-x">
+            <div class="card-warm" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+              <span style="width:10px;height:10px;border-radius:50%;background:var(--green);"></span>
+              <div class="tiny" style="font-size:12px;color:var(--text);"><strong>Live shelf sync active:</strong> Tap <em>Swap with Similar Item</em> on any out-of-stock pick.</div>
+            </div>
+            ${items.map(it => {
+              const swappedToId = state.grocerySwaps[it.id];
+              const swappedItem = swappedToId ? m.items.find(x => x.id === swappedToId) : null;
+              const badge = it.stock === 'in'
+                ? `<span class="badge badge-green">In Stock</span>`
+                : it.stock === 'low'
+                ? `<span class="badge badge-amber">Low Stock · ${it.stockNote}</span>`
+                : `<span class="badge badge-red">Out of Stock</span>`;
+              return `
+                <div class="card" style="margin-bottom:10px;">
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    ${imgTag(it.img, it.name, '', `width:68px;height:68px;border-radius:12px;${it.stock==='out'&&!swappedItem?'opacity:.55;':''}`)}
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;gap:5px;flex-wrap:wrap;">${badge}<span class="badge" style="background:var(--surface-2);color:var(--text-2);">${it.aisle}</span></div>
+                      <div style="font-size:14px;font-weight:800;margin-top:4px;">${it.name}</div>
+                      <div class="tiny">${it.unit} · <strong style="color:var(--text);font-size:13px;">${money(it.price)}</strong></div>
+                    </div>
+                  </div>
+                  ${it.stock === 'out' ? (
+                    swappedItem
+                    ? `<div style="margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--green-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <div style="font-size:12px;color:#0B7A43;"><strong>Swapped:</strong> ${swappedItem.name} (${money(swappedItem.price)})</div>
+                        <button class="link-btn" style="color:#0B7A43;" onclick="openSwapModal('${it.id}')">Change</button>
+                      </div>`
+                    : `<div style="margin-top:10px;"><button class="btn btn-soft btn-sm btn-block" onclick="openSwapModal('${it.id}')">↻ Swap with Similar Item</button></div>`
+                  ) : `<div style="margin-top:10px;display:flex;justify-content:flex-end;">
+                    <button class="btn btn-primary btn-sm" onclick="addToCart('${m.id}','${it.id}',1)">+ Add to Basket</button>
+                  </div>`}
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    /* 15. FAVORITES / SAVED STORES */
+    case 'favorites': {
+      const favs = STORES.filter(s => state.favorites.includes(s.id));
+      return `
+        ${topbar('Favorites', 'home', `${favs.length} saved stores`)}
+        <div class="${scCls} pad">
+          ${favs.length ? favs.map(s => storeCardHtml(s)).join('') : `
+            <div class="card-warm" style="text-align:center;padding:36px 20px;">
+              <div style="font-size:32px;margin-bottom:8px;">❤️</div>
+              <div style="font-size:16px;font-weight:800;">No favorites yet</div>
+              <div class="muted" style="margin:6px 0 14px;">Tap the heart on any restaurant or supermarket to keep it handy.</div>
+              <button class="btn btn-primary" onclick="go('cat_food')">Browse Restaurants</button>
+            </div>`}
+        </div>`;
+    }
+
+    /* 16. BRAND / OFFER SPOTLIGHT */
+    case 'spotlight': return `
+      <div class="${scCls}" style="position:relative;">
+        <div style="position:relative;">
+          ${imgTag(IMG.burger,'Burger Week', '', 'height:230px;width:100%;')}
+          <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.28),rgba(24,24,27,0.92));padding:18px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;">
+            <span class="badge" style="background:var(--orange);color:#fff;width:fit-content;">LIMITED SPOTLIGHT</span>
+            <h1 style="font-size:26px;font-weight:900;margin:8px 0 4px;line-height:1.1;">Burger Week:<br>Up to 40% Off</h1>
+            <div style="font-size:13px;opacity:0.9;">Hand-picked smash combos, fries & cold brew bundles</div>
+          </div>
+          <div class="topbar transparent" style="padding:12px 14px;">
+            <button class="icon-btn light" onclick="goBack()">${ICO.back}</button>
+            <div style="flex:1;"></div>
+            <button class="map-trigger in-header" onclick="toggleScreenMap(true)">${ICO.grid}<span>35</span></button>
+          </div>
+        </div>
+        <div class="pad">
+          <div class="coupon-card" style="margin-bottom:16px;">
+            <div>
+              <span class="badge badge-orange">BURGER10</span>
+              <div style="font-size:14px;font-weight:800;margin-top:4px;">$10 off orders over $24</div>
+              <div class="tiny">Valid on all Burger Week bundles</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="applyCouponCode('BURGER10')">Apply</button>
+          </div>
+          ${STORES[0].items.map(i => `
+            <div class="row-item" onclick="addToCart('st_burger','${i.id}',1,'Burger Week Deal')">
+              ${imgTag(i.img, i.name, '', 'width:62px;height:62px;border-radius:12px;')}
+              <div class="row-main">
+                <div class="row-title">${i.name}</div>
+                <div class="row-sub"><span class="price-strike">${money(i.price * 1.25)}</span> <strong style="color:var(--orange);">${money(i.price)}</strong></div>
+              </div>
+              <button class="btn btn-soft btn-sm">+ Add</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+
+    /* 17. CART & COUPON DRAWER */
+    case 'cart': {
+      const t = getCartTotals();
+      const freeGoal = 12;
+      const pct = Math.min(100, (t.subtotal / freeGoal) * 100);
+      return `
+        ${topbar('Your Cart', 'home', `${getCartCount()} items`)}
+        <div class="${scCls} pad">
+          ${state.cart.length === 0 ? `
+            <div class="card-warm" style="text-align:center;padding:42px 20px;">
+              <div style="font-size:36px;margin-bottom:8px;">🛍️</div>
+              <div style="font-size:17px;font-weight:800;">Your cart is empty</div>
+              <div class="muted" style="margin:6px 0 16px;">Add food, groceries, or pharmacy items to get started.</div>
+              <button class="btn btn-primary" onclick="go('home')">Start Exploring</button>
+            </div>
+          ` : `
+            <div class="card-warm" style="margin-bottom:12px;">
+              <div class="flex-between" style="font-size:12px;font-weight:750;">
+                <span>${state.prime.active ? 'Prime Free Delivery unlocked!' : (t.subtotal >= freeGoal ? 'Free delivery threshold reached!' : `Add ${money(freeGoal - t.subtotal)} for Prime $0 delivery`)}</span>
+                <button class="link-btn" onclick="go('prime')">Prime</button>
+              </div>
+              <div style="height:6px;background:var(--border);border-radius:99px;margin-top:7px;overflow:hidden;">
+                <div style="height:100%;width:${pct}%;background:var(--orange);border-radius:99px;"></div>
+              </div>
+            </div>
+
+            ${state.cart.map(it => `
+              <div class="card" style="display:flex;gap:11px;align-items:center;margin-bottom:10px;">
+                ${imgTag(it.img, it.name, '', 'width:60px;height:60px;border-radius:12px;')}
+                <div style="flex:1;min-width:0;">
+                  <div class="tiny">${it.storeName}</div>
+                  <div style="font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>
+                  ${it.options ? `<div class="tiny" style="color:var(--text-2);">${it.options}</div>` : ''}
+                  <div style="font-size:13px;font-weight:900;margin-top:3px;">${money(it.price * it.qty)}</div>
+                </div>
+                <div class="stepper">
+                  <button class="step-btn" onclick="updateCartQty('${it.uid}',-1)">−</button>
+                  <span class="step-val">${it.qty}</span>
+                  <button class="step-btn orange" onclick="updateCartQty('${it.uid}',1)">+</button>
+                </div>
+              </div>
+            `).join('')}
+
+            <!-- Interactive Coupon Drawer trigger -->
+            <div class="row-item" style="border-style:dashed;border-color:#F3A997;background:var(--orange-soft);" onclick="openCouponDrawer()">
+              <div class="row-icon" style="background:#fff;">${ICO.tag}</div>
+              <div class="row-main">
+                <div class="row-title">${state.appliedCoupon ? `Coupon ${state.appliedCoupon} applied` : 'Apply a Coupon'}</div>
+                <div class="row-sub">${t.discount > 0 ? `Saving ${money(t.discount)} on this order` : 'Tap to open Coupon Drawer'}</div>
+              </div>
+              <span class="link-btn">${state.appliedCoupon ? 'Change' : 'View'}</span>
+            </div>
+
+            <!-- Tip selector -->
+            <div style="font-size:13px;font-weight:800;margin:14px 0 8px;">Tip your courier</div>
+            <div style="display:flex;gap:8px;margin-bottom:14px;">
+              ${[0,5,10,15].map(p => `<button class="chip ${state.tipPct===p?'active':''}" style="flex:1;text-align:center;" onclick="state.tipPct=${p};saveState();render()">${p===0?'Other':p+'%'}</button>`).join('')}
+            </div>
+
+            <div class="card-warm">
+              <div class="flex-between" style="font-size:13px;margin-bottom:6px;"><span class="muted">Subtotal</span><span>${money(t.subtotal)}</span></div>
+              <div class="flex-between" style="font-size:13px;margin-bottom:6px;"><span class="muted">Delivery fee</span><span>${t.deliveryFee===0?'<strong style="color:var(--green);">Free</strong>':money(t.deliveryFee)}</span></div>
+              <div class="flex-between" style="font-size:13px;margin-bottom:6px;"><span class="muted">Service fee</span><span>${money(t.serviceFee)}</span></div>
+              <div class="flex-between" style="font-size:13px;margin-bottom:6px;"><span class="muted">Courier tip (${state.tipPct}%)</span><span>${money(t.tip)}</span></div>
+              ${t.discount > 0 ? `<div class="flex-between" style="font-size:13px;margin-bottom:6px;color:var(--green);"><span>Coupon (${state.appliedCoupon})</span><strong>−${money(t.discount)}</strong></div>` : ''}
+              <div class="divider"></div>
+              <div class="flex-between" style="font-size:16px;font-weight:900;"><span>Total</span><span>${money(t.total)}</span></div>
+            </div>
+
+            <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="go('checkout')">Continue to Checkout · ${money(t.total)}</button>
+          `}
+        </div>`;
+    }
+
+    /* 18. CHECKOUT & DELIVERY SLOT */
+    case 'checkout': {
+      const t = getCartTotals();
+      const pm = state.paymentMethods.find(p => p.id === state.selectedPaymentId) || state.paymentMethods[0];
+      return `
+        ${topbar('Checkout & Slot', 'cart')}
+        <div class="${scCls} pad">
+          <div class="row-item" onclick="go('addresses')">
+            <div class="row-icon">${ICO.map}</div>
+            <div class="row-main"><div class="row-title">${addr.label}</div><div class="row-sub">${addr.street}</div></div>
+            <span class="link-btn">Edit</span>
+          </div>
+
+          <div style="font-size:14px;font-weight:800;margin:14px 0 8px;">Delivery Slot</div>
+          ${[
+            { id:'priority', label:'Priority Express', sub:'15–25 min · Direct route', fee:'$3.49' },
+            { id:'standard', label:'Standard Delivery', sub:'28–38 min · Eco route', fee:'$1.99' },
+            { id:'scheduled', label:'Scheduled Window', sub:'Today 12:30 PM – 1:00 PM', fee:'$0.99' },
+          ].map(sl => `
+            <div class="row-item" style="${state.deliverySlot===sl.id?'border-color:var(--orange);background:var(--orange-soft);':''}" onclick="state.deliverySlot='${sl.id}';saveState();render()">
+              <div class="row-main">
+                <div class="row-title">${sl.label}</div>
+                <div class="row-sub">${sl.sub}</div>
+              </div>
+              <strong style="font-size:13px;">${state.prime.active?'$0.00':sl.fee}</strong>
+            </div>
+          `).join('')}
+
+          <div style="font-size:14px;font-weight:800;margin:14px 0 8px;">Handover Preference</div>
+          <div class="chips-row" style="padding:0 0 10px;">
+            ${['Meet at door · QR Verification','Leave with lobby','Ring bell & wait'].map(h => `
+              <button class="chip ${state.handoverNote===h?'active':''}" onclick="state.handoverNote='${h}';saveState();render()">${h}</button>
+            `).join('')}
+          </div>
+
+          <div class="row-item" onclick="go('payments')">
+            <div class="row-icon" style="background:var(--surface-2);color:var(--text);font-size:18px;">${pm.icon}</div>
+            <div class="row-main"><div class="row-title">${pm.brand} ${pm.label}</div><div class="row-sub">${pm.sub}</div></div>
+            <span class="link-btn">Switch</span>
+          </div>
+
+          <div class="card-warm flex-between" style="margin-bottom:14px;">
+            <div>
+              <div style="font-size:13px;font-weight:800;">Use Rappi Wallet Credits</div>
+              <div class="tiny">Available: ${money(state.walletBalance)}</div>
+            </div>
+            <button class="toggle ${state.useWalletCredits?'on green':''}" onclick="state.useWalletCredits=!state.useWalletCredits;saveState();render()" aria-label="Use wallet credits"></button>
+          </div>
+
+          <div class="card-warm">
+            <div class="flex-between" style="font-size:13px;margin-bottom:5px;"><span class="muted">Items & fees</span><span>${money(t.subtotal + t.deliveryFee + t.serviceFee + t.tip)}</span></div>
+            ${t.discount>0?`<div class="flex-between" style="font-size:13px;color:var(--green);margin-bottom:5px;"><span>Coupon savings</span><strong>−${money(t.discount)}</strong></div>`:''}
+            ${t.walletUsed>0?`<div class="flex-between" style="font-size:13px;color:var(--green);margin-bottom:5px;"><span>Wallet credit</span><strong>−${money(t.walletUsed)}</strong></div>`:''}
+            <div class="divider"></div>
+            <div class="flex-between" style="font-size:17px;font-weight:900;"><span>To Pay</span><span>${money(t.total)}</span></div>
+          </div>
+
+          <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="placeOrder()">Place Order · ${money(t.total)}</button>
+        </div>`;
+    }
+
+    /* 19. PAYMENT METHODS */
+    case 'payments': return `
+      ${topbar('Payment Methods', 'checkout')}
+      <div class="${scCls} pad">
+        ${state.paymentMethods.map(p => `
+          <div class="row-item" style="${state.selectedPaymentId===p.id?'border-color:var(--orange);background:var(--orange-soft);':''}" onclick="state.selectedPaymentId='${p.id}';saveState();toast('Selected ${p.brand}');render()">
+            <div class="row-icon" style="background:#fff;font-size:20px;">${p.icon}</div>
+            <div class="row-main"><div class="row-title">${p.brand} ${p.label}</div><div class="row-sub">${p.sub}</div></div>
+            ${state.selectedPaymentId===p.id ? `<span class="badge badge-orange">Active</span>` : ''}
+          </div>
+        `).join('')}
+        <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="openAddCardModal()">+ Add Credit or Debit Card</button>
+        <div class="card-warm" style="margin-top:14px;display:flex;align-items:center;gap:10px;">
+          <div class="row-icon" style="background:var(--green-soft);color:var(--green);">${ICO.shield}</div>
+          <div class="tiny" style="color:var(--text-2);font-size:12px;">Payments are tokenized locally in this prototype with instant wallet refund protection.</div>
+        </div>
+      </div>`;
+
+    /* 20. RAPPI PRIME / DELIVERY SAVER */
+    case 'prime': return `
+      ${topbar('Rappi Prime', 'home', 'Delivery Saver Plan')}
+      <div class="${scCls} pad">
+        <div class="card" style="background:linear-gradient(145deg,#18181B,#362018);color:#fff;border:none;padding:20px;">
+          <div class="flex-between">
+            ${rappiLogo('#FF441F', 42)}
+            <span class="badge" style="background:${state.prime.active?'var(--green)':'var(--orange)'};color:#fff;">${state.prime.active?'ACTIVE MEMBER':'30-DAY FREE TRIAL'}</span>
+          </div>
+          <h1 style="font-size:24px;font-weight:900;margin:14px 0 4px;">$0 Delivery Fees.<br>Unlimited Orders.</h1>
+          <div style="font-size:12px;opacity:0.82;">Members save an average of ${money(state.prime.totalSaved)} per month.</div>
+        </div>
+        <div class="grid-2" style="margin:14px 0;">
+          <button class="card" style="text-align:left;cursor:pointer;${state.prime.plan==='monthly'?'border-color:var(--orange);background:var(--orange-soft);':''}" onclick="state.prime.plan='monthly';saveState();render()">
+            <div class="tiny" style="font-weight:800;">MONTHLY</div>
+            <div style="font-size:20px;font-weight:900;margin-top:4px;">$6.99<span class="tiny">/mo</span></div>
+            <div class="tiny">Cancel anytime</div>
+          </button>
+          <button class="card" style="text-align:left;cursor:pointer;${state.prime.plan==='annual'?'border-color:var(--orange);background:var(--orange-soft);':''}" onclick="state.prime.plan='annual';saveState();render()">
+            <div class="tiny" style="font-weight:800;color:var(--orange);">ANNUAL · SAVE 30%</div>
+            <div style="font-size:20px;font-weight:900;margin-top:4px;">$4.89<span class="tiny">/mo</span></div>
+            <div class="tiny">Billed $58.68/yr</div>
+          </button>
+        </div>
+        <div class="card-warm" style="margin-bottom:16px;">
+          ${[
+            'Free delivery on orders $12+ from restaurants & markets',
+            'Priority insulated bag dispatch during peak hours',
+            'Extra 5% cashback credited to Rappi Wallet',
+            'Exclusive member coupons every Friday',
+          ].map(pk => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;"><span style="color:var(--green);font-weight:900;">✓</span><span>${pk}</span></div>`).join('')}
+        </div>
+        <button class="btn ${state.prime.active?'btn-outline':'btn-primary'} btn-block" onclick="state.prime.active=!state.prime.active;saveState();toast(state.prime.active?'Rappi Prime activated! $0 delivery applied.':'Prime paused');render()">
+          ${state.prime.active ? 'Pause / Cancel Membership' : 'Start Free Trial & Unlock $0 Fees'}
+        </button>
+      </div>`;
+
+    /* 21. ORDER CONFIRMED */
+    case 'order_confirmed': {
+      const o = state.activeOrder;
+      return `
+        <div class="${scCls} pad" style="text-align:center;padding-top:34px;">
+          <div class="pop-in" style="width:78px;height:78px;border-radius:50%;background:var(--green);color:#fff;display:inline-flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 26px rgba(15,157,88,0.28);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <span class="badge badge-green">ORDER CONFIRMED</span>
+          <h1 style="font-size:25px;font-weight:900;margin:10px 0 4px;">We’ve got your order!</h1>
+          <div class="muted" style="font-size:13px;">${o.id} · ${o.storeName} · ETA ${o.etaMins}–${o.etaMins+5} min</div>
+          <div class="card-warm" style="text-align:left;margin:20px 0;">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <strong>Handover PIN</strong>
+              <span class="badge badge-orange" style="font-size:14px;padding:4px 10px;">${o.pin}</span>
+            </div>
+            <div class="tiny">${o.items.length} items packed in thermal bag · Total paid <strong>${money(o.total)}</strong></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button class="btn btn-primary btn-block" onclick="go('live_tracking')">Track Live on GPS Map</button>
+            <button class="btn btn-outline btn-block" onclick="go('checklist')">Open Digital Order Checklist</button>
+            <button class="btn btn-outline btn-block" onclick="go('qr_handover')">Show QR Verification Code</button>
+            <button class="link-btn" style="margin-top:4px;" onclick="go('home')">Back to Home Feed</button>
+          </div>
+        </div>`;
+    }
+
+    /* 22. LIVE GPS TRACKING & ROUTE MAP */
+    case 'live_tracking': {
+      const o = state.activeOrder;
+      const p = o.progress; // 0..100
+      // Interpolate along simple curved path M48,200 Q150,45 330,85
+      const t = p / 100;
+      const rx = (1-t)*(1-t)*48 + 2*(1-t)*t*150 + t*t*330;
+      const ry = (1-t)*(1-t)*200 + 2*(1-t)*t*45 + t*t*85;
+      const stepIdx = p < 25 ? 0 : p < 50 ? 1 : p < 80 ? 2 : p < 98 ? 3 : 4;
+      const labels = ['Order Confirmed','Kitchen Preparing','Picked Up · Sealed','On the Way','Arriving Now'];
+      return `
+        ${topbar(`Live Tracking · ${o.id}`, 'home', `${labels[stepIdx]} · ${o.etaMins} min`)}
+        <div class="${scCls} pad">
+          <div class="route-wrap" style="height:245px;margin-bottom:12px;">
+            <svg viewBox="0 0 380 245" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="380" height="245" fill="#F2EFEA"/>
+              <path d="M0 60 H380 M0 130 H380 M0 198 H380 M60 0 V245 M155 0 V245 M255 0 V245 M335 0 V245" stroke="#fff" stroke-width="13"/>
+              <rect x="75" y="75" width="66" height="40" rx="8" fill="#E3F2E6"/>
+              <rect x="170" y="144" width="70" height="42" rx="8" fill="#E9E4DC"/>
+              <path d="M48 200 Q150 45 330 85" stroke="#D8D3CC" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M48 200 Q150 45 330 85" stroke="#FF441F" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="360" stroke-dashoffset="${Math.max(0, 360 - (360 * p / 100))}"/>
+              <!-- Store pin -->
+              <circle cx="48" cy="200" r="10" fill="#18181B"/><circle cx="48" cy="200" r="4" fill="#fff"/>
+              <text x="26" y="226" font-size="10" font-weight="800" fill="#18181B">Store</text>
+              <!-- Home pin -->
+              <circle cx="330" cy="85" r="10" fill="#0F9D58"/><circle cx="330" cy="85" r="4" fill="#fff"/>
+              <text x="314" y="110" font-size="10" font-weight="800" fill="#0F9D58">You</text>
+              <!-- Animated rider -->
+              <circle class="rider-pulse" cx="${rx}" cy="${ry}" r="14" fill="rgba(255,68,31,0.35)"/>
+              <circle cx="${rx}" cy="${ry}" r="11" fill="#FF441F" stroke="#fff" stroke-width="3"/>
+            </svg>
+            <div style="position:absolute;top:10px;left:10px;background:#fff;border-radius:12px;padding:7px 10px;box-shadow:var(--shadow-sm);font-size:11px;font-weight:800;">
+              ${o.etaMins <= 1 ? 'Arriving outside!' : `ETA ${o.etaMins} min · Smart route`}
+            </div>
+            <button class="btn btn-sm btn-dark" style="position:absolute;bottom:10px;right:10px;padding:6px 11px;" onclick="advanceRoute()">Advance +15%</button>
+          </div>
+
+          <div class="card" style="margin-bottom:12px;">
+            <div class="flex-between">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:44px;height:44px;border-radius:50%;background:var(--orange-soft);color:var(--orange-dark);font-weight:900;display:inline-flex;align-items:center;justify-content:center;">MS</div>
+                <div>
+                  <div style="font-size:14px;font-weight:800;">${o.rider.name}</div>
+                  <div class="tiny">${o.rider.vehicle} · ${ICO.star} ${o.rider.rating}</div>
+                </div>
+              </div>
+              <button class="btn btn-soft btn-sm" onclick="go('rider_chat')">Chat</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <button class="btn btn-outline btn-sm" onclick="go('checklist')">✓ Checklist (${Object.values(state.checklistStates).filter(Boolean).length}/${o.items.length})</button>
+            <button class="btn btn-outline btn-sm" onclick="go('qr_handover')">QR Handover</button>
+            <button class="btn btn-outline btn-sm" onclick="go('temp_log')">Temp: ${state.tempLog.hotArrival}°C</button>
+            <button class="btn btn-outline btn-sm" onclick="go('rate_order')">Rate Order</button>
+          </div>
+
+          <div class="card-warm">
+            <div class="timeline">
+              ${labels.map((lb, idx) => `
+                <div class="tl-step">
+                  <div class="tl-rail">
+                    <span class="tl-dot ${idx < stepIdx ? 'done' : idx === stepIdx ? 'active' : ''}">${idx < stepIdx ? '✓' : ''}</span>
+                    ${idx < labels.length-1 ? `<span class="tl-line ${idx < stepIdx ? 'done' : ''}"></span>` : ''}
+                  </div>
+                  <div>
+                    <div style="font-size:13px;font-weight:${idx===stepIdx?'800':'650'};color:${idx<=stepIdx?'var(--text)':'var(--text-3)'};">${lb}</div>
+                    <div class="tiny">${idx===2?'Bag sealed · '+state.tempLog.bagId:idx===3?'Using live low-traffic lane':idx===4?'Ready for QR verification':'Updated automatically'}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    /* 23. RIDER PROFILE & CHAT */
+    case 'rider_chat': {
+      const r = state.activeOrder.rider;
+      return `
+        ${topbar(r.name, 'live_tracking', `${r.vehicle} · ${r.rating} ★`)}
+        <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+          <div style="padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+            <div class="tiny"><strong>${r.deliveries.toLocaleString()}</strong> completed deliveries · Verified ID</div>
+            <button class="btn btn-outline btn-sm" onclick="toast('Dialing ${r.phone} (demo)...')">Call</button>
+          </div>
+          <div class="screen-scroll" style="padding-bottom:8px;">
+            <div class="chat-list">
+              ${state.riderChat.map(m => `<div class="bubble ${m.from==='me'?'me':'them'}">${m.text}<span class="bubble-time">${m.time}</span></div>`).join('')}
+            </div>
+            <div class="chips-row">
+              ${['Leave at lobby','I have the QR ready','Please ring buzzer #04'].map(q => `
+                <button class="chip" onclick="sendRiderMsg('${q}')">${q}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="chat-composer">
+            <input class="input" id="riderInput" placeholder="Message ${r.name}..." onkeydown="if(event.key==='Enter')sendRiderMsg(this.value)">
+            <button class="icon-btn" style="background:var(--orange);color:#fff;" onclick="sendRiderMsg(document.getElementById('riderInput').value)">${ICO.send}</button>
+          </div>
+        </div>`;
+    }
+
+    /* 24. DIGITAL ORDER CHECKLIST */
+    case 'checklist': {
+      const items = state.activeOrder.items;
+      const done = items.filter(i => state.checklistStates[i.id]).length;
+      const pct = Math.round((done / items.length) * 100);
+      return `
+        ${topbar('Digital Order Checklist', 'live_tracking', `${done} of ${items.length} verified`)}
+        <div class="${scCls} pad">
+          <div class="card-warm" style="margin-bottom:12px;">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <strong>Handover Verification Progress</strong>
+              <span class="badge ${pct===100?'badge-green':'badge-orange'}">${pct}%</span>
+            </div>
+            <div style="height:8px;border-radius:99px;background:var(--border);overflow:hidden;">
+              <div style="height:100%;width:${pct}%;background:${pct===100?'var(--green)':'var(--orange)'};transition:width .25s;"></div>
+            </div>
+            <div class="tiny" style="margin-top:6px;">Tap each item as you inspect your delivery bag before closing handover.</div>
+          </div>
+
+          ${items.map(it => {
+            const ok = !!state.checklistStates[it.id];
+            return `
+              <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;${ok?'border-color:var(--green);background:var(--green-soft);':''}" onclick="state.checklistStates['${it.id}']=!state.checklistStates['${it.id}'];saveState();render()">
+                ${imgTag(it.img, it.name, '', 'width:54px;height:54px;border-radius:12px;')}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:14px;font-weight:800;">${it.qty}× ${it.name}</div>
+                  <div class="tiny" style="color:var(--text-2);">${it.note || 'Standard packed item'}</div>
+                </div>
+                <div style="width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:${ok?'var(--green)':'#fff'};color:${ok?'#fff':'transparent'};border:2px solid ${ok?'var(--green)':'#CBC6BE'};font-weight:900;">✓</div>
+              </div>
+            `;
+          }).join('')}
+
+          <button class="btn btn-green btn-block" style="margin-top:8px;" onclick="itemsAllVerify()">${pct===100 ? 'All Items Verified · Show QR →' : 'Mark All Verified & Continue'}</button>
+          <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="state.refundDraftOrderId=state.activeOrder.id;saveState();go('refund_request')">Report Missing / Damaged Item</button>
+        </div>`;
+    }
+
+    /* 25. QR CODE HANDOVER */
+    case 'qr_handover': {
+      const o = state.activeOrder;
+      return `
+        ${topbar('QR Handover', 'live_tracking', `Order ${o.id}`)}
+        <div class="${scCls} pad" style="text-align:center;">
+          <div class="card" style="padding:22px 16px;">
+            <span class="badge ${state.qrVerified?'badge-green':'badge-orange'}">${state.qrVerified ? 'HANDOVER VERIFIED ✓' : 'READY TO SCAN'}</span>
+            <h2 style="font-size:19px;font-weight:900;margin:10px 0 4px;">${state.qrVerified ? 'Delivery confirmed safely' : 'Show this QR to your rider'}</h2>
+            <div class="muted" style="margin-bottom:14px;">${state.qrVerified ? `Verified at ${state.qrVerifiedAt}` : 'Protects every order until confirmed in person.'}</div>
+            <div style="display:inline-flex;padding:12px;border-radius:20px;background:#fff;border:2px solid ${state.qrVerified?'var(--green)':'var(--border)'};box-shadow:var(--shadow-sm);">
+              ${qrSvg(o.id + '-' + o.pin)}
+            </div>
+            <div style="margin-top:14px;">
+              <div class="tiny" style="font-weight:800;letter-spacing:.08em;">BACKUP 4-DIGIT PIN</div>
+              <div style="font-size:28px;font-weight:900;letter-spacing:0.22em;color:var(--text);margin-top:2px;">${o.pin}</div>
+            </div>
+          </div>
+          <button class="btn ${state.qrVerified?'btn-outline':'btn-primary'} btn-block" style="margin-top:14px;" onclick="state.qrVerified=!state.qrVerified;state.qrVerifiedAt=nowTime();saveState();toast(state.qrVerified?'QR Handover verified!':'Reset to unverified');render()">
+            ${state.qrVerified ? 'Reset Verification State' : 'Simulate Rider Scan & Verify'}
+          </button>
+          <button class="btn btn-green btn-block" style="margin-top:8px;" onclick="go('rate_order')">Continue to Rate Order</button>
+        </div>`;
+    }
+
+    /* 26. FOOD QUALITY & TEMP CHECK LOG */
+    case 'temp_log': {
+      const tl = state.tempLog;
+      return `
+        ${topbar('Quality & Temp Log', 'live_tracking', `Bag ${tl.bagId}`)}
+        <div class="${scCls} pad">
+          <div class="card" style="background:${tl.sealIntact?'var(--green-soft)':'var(--red-soft)'};border-color:${tl.sealIntact?'#A7E1C4':'#F5B7B7'};margin-bottom:12px;">
+            <div class="flex-between">
+              <div>
+                <div style="font-size:14px;font-weight:900;color:${tl.sealIntact?'#0B7A43':'var(--red)'};">${tl.sealIntact?'Insulated Thermal Seal Intact':'Seal Flagged for Review'}</div>
+                <div class="tiny" style="color:var(--text-2);">Bag ID ${tl.bagId} · Dual-zone hot & cold liner</div>
+              </div>
+              <button class="btn btn-sm ${tl.sealIntact?'btn-outline':'btn-primary'}" onclick="state.tempLog.sealIntact=!state.tempLog.sealIntact;saveState();render()">Toggle</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="card">
+              <div class="tiny" style="font-weight:800;color:var(--orange);">HOT COMPARTMENT</div>
+              <div style="font-size:26px;font-weight:900;margin:4px 0;">${tl.hotArrival}°C</div>
+              <div class="tiny">Dispatch: ${tl.hotDispatch}°C · Optimal ≥ 60°C</div>
+            </div>
+            <div class="card">
+              <div class="tiny" style="font-weight:800;color:var(--blue);">COLD COMPARTMENT</div>
+              <div style="font-size:26px;font-weight:900;margin:4px 0;">${tl.coldArrival}°C</div>
+              <div class="tiny">Dispatch: ${tl.coldDispatch}°C · Optimal ≤ 6°C</div>
+            </div>
+          </div>
+          <div class="card-warm" style="margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:8px;">Route Thermal Trend</div>
+            <svg viewBox="0 0 320 74" width="100%" height="74">
+              <polyline fill="none" stroke="#FF441F" stroke-width="3" stroke-linecap="round" points="16,18 158,28 302,38"/>
+              <polyline fill="none" stroke="#1D6FEB" stroke-width="3" stroke-linecap="round" points="16,58 158,52 302,48"/>
+              <circle cx="16" cy="18" r="4" fill="#FF441F"/><circle cx="158" cy="28" r="4" fill="#FF441F"/><circle cx="302" cy="38" r="4" fill="#FF441F"/>
+              <circle cx="16" cy="58" r="4" fill="#1D6FEB"/><circle cx="158" cy="52" r="4" fill="#1D6FEB"/><circle cx="302" cy="48" r="4" fill="#1D6FEB"/>
+            </svg>
+            ${tl.history.map(h => `
+              <div class="flex-between" style="font-size:12px;padding:6px 0;border-top:1px solid var(--border);">
+                <span><strong>${h.label}</strong> <span class="tiny">· ${h.time}</span></span>
+                <span><strong style="color:var(--orange);">${h.hot}°C</strong> / <strong style="color:var(--blue);">${h.cold}°C</strong></span>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" style="flex:1;" onclick="logArrivalTemp()">Log Arrival Check</button>
+            <button class="btn btn-outline" onclick="go('refund_request')">Issue?</button>
+          </div>
+        </div>`;
+    }
+
+    /* 27. RATE ORDER & PACKAGING */
+    case 'rate_order': {
+      const rt = state.orderRating;
+      const tags = ['Hot & Fresh','Seal Intact','Accurate Items','Polite Handover','Fast Arrival','Sturdy Packaging'];
+      return `
+        ${topbar('Rate Order & Packaging', 'live_tracking')}
+        <div class="${scCls} pad">
+          <div class="card" style="text-align:center;margin-bottom:14px;">
+            ${imgTag(state.activeOrder.storeImg, state.activeOrder.storeName, '', 'width:68px;height:68px;border-radius:16px;margin:0 auto 10px;')}
+            <div style="font-size:17px;font-weight:900;">${state.activeOrder.storeName}</div>
+            <div class="tiny" style="margin-bottom:12px;">How was your order and packaging?</div>
+            <div class="flex-center" style="gap:8px;">
+              ${[1,2,3,4,5].map(n => `
+                <button style="border:none;background:transparent;font-size:32px;cursor:pointer;color:${n<=rt.stars?'#F4A100':'#DDD8D2'};transition:transform .12s;" onclick="state.orderRating.stars=${n};saveState();render()">★</button>
+              `).join('')}
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Packaging & Quality Highlights</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            ${tags.map(tg => {
+              const sel = rt.packaging.includes(tg);
+              return `<button class="chip ${sel?'active':''}" onclick="toggleRatingTag('${tg}')">${tg}</button>`;
+            }).join('')}
+          </div>
+          <textarea class="input" rows="3" id="rateComment" placeholder="Share a note about food temp or rider care...">${escapeAttr(rt.comment)}</textarea>
+          <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="submitOrderRating()">${rt.submitted ? 'Update Rating ✓' : 'Submit Feedback'}</button>
+          ${rt.submitted ? `<div class="badge badge-green" style="margin-top:10px;display:flex;justify-content:center;padding:8px;">Thank you! Feedback saved.</div>` : ''}
+        </div>`;
+    }
+
+    /* 28. 24/7 HELP CENTER */
+    case 'help_center': return `
+      ${topbar('24/7 Help Center', 'home', 'Avg reply under 45 sec')}
+      <div class="${scCls} pad">
+        <div class="card" style="background:linear-gradient(135deg,#18181B,#2E2320);color:#fff;border:none;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:44px;height:44px;border-radius:14px;background:var(--orange);display:inline-flex;align-items:center;justify-content:center;">${ICO.headset}</div>
+            <div style="flex:1;">
+              <div style="font-size:15px;font-weight:800;">Need instant help?</div>
+              <div style="font-size:12px;opacity:0.82;">Active order #${state.activeOrder.id} · ${state.activeOrder.storeName}</div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="btn btn-primary btn-sm" onclick="go('chatbot')">Start Instant Chat</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;" onclick="go('live_agent')">Live Agent</button>
+          </div>
+        </div>
+
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Quick Actions</div>
+        <div class="row-item" onclick="go('refund_request')"><div class="row-icon">↩</div><div class="row-main"><div class="row-title">One-Tap Refund Request</div><div class="row-sub">Missing item, damaged seal, or delay</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('refund_tracker')"><div class="row-icon" style="background:var(--green-soft);color:var(--green);">✓</div><div class="row-main"><div class="row-title">Track Refund Status</div><div class="row-sub">${state.refundRequests.length} refund record(s)</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('temp_log')"><div class="row-icon" style="background:var(--blue-soft);color:var(--blue);">${ICO.thermo}</div><div class="row-main"><div class="row-title">Check Food Temp Log</div><div class="row-sub">Inspect insulated bag readings</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('qr_handover')"><div class="row-icon" style="background:var(--surface-2);color:var(--text);">${ICO.qr}</div><div class="row-main"><div class="row-title">Handover QR Code Help</div><div class="row-sub">View backup 4-digit PIN</div></div>${ICO.chevron}</div>
+      </div>`;
+
+    /* 29. INSTANT SUPPORT CHATBOT */
+    case 'chatbot': return `
+      ${topbar('Rappi Instant Care', 'help_center', 'Online · Automated + Live escalation')}
+      <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div class="screen-scroll" style="padding-bottom:10px;">
+          <div class="chat-list">
+            ${state.chatbotMessages.map(m => `<div class="bubble ${m.from==='me'?'me':'them'}">${m.text}<span class="bubble-time">${m.time}</span></div>`).join('')}
+          </div>
+          <div class="pad-x" style="margin-top:4px;">
+            <div class="tiny" style="font-weight:800;margin-bottom:7px;">QUICK REPLIES</div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              ${['Missing item','Order is delayed','Food arrived cold','Apply missing coupon'].map(qr => `
+                <button class="chip" onclick="sendBotMsg('${qr}')">${qr}</button>
+              `).join('')}
+            </div>
+            <button class="btn btn-dark btn-block btn-sm" style="margin-top:12px;" onclick="escalateToAgent()">Escalate to Live Agent →</button>
+          </div>
+        </div>
+        <div class="chat-composer">
+          <input class="input" id="botInput" placeholder="Describe your issue..." onkeydown="if(event.key==='Enter')sendBotMsg(this.value)">
+          <button class="icon-btn" style="background:var(--orange);color:#fff;" onclick="sendBotMsg(document.getElementById('botInput').value)">${ICO.send}</button>
+        </div>
+      </div>`;
+
+    /* 30. LIVE AGENT CHAT */
+    case 'live_agent': return `
+      ${topbar('Camila R. · Live Agent', 'help_center', '● Online · Senior Support')}
+      <div style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div style="padding:9px 14px;background:var(--green-soft);font-size:12px;color:#0B7A43;font-weight:700;display:flex;justify-content:space-between;align-items:center;">
+          <span>Case escalated · #${state.activeOrder.id}</span>
+          <button class="link-btn" style="color:#0B7A43;" onclick="grantAgentCredit()">Claim $5 Gesture Credit</button>
+        </div>
+        <div class="screen-scroll" style="padding-bottom:10px;">
+          <div class="chat-list">
+            ${state.liveAgentMessages.map(m => `<div class="bubble ${m.from==='me'?'me':'them'}">${m.text}<span class="bubble-time">${m.time}</span></div>`).join('')}
+          </div>
+          <div class="chips-row">
+            ${['Please check my missing drink','Can I get Wallet credit?','Thanks for helping!'].map(q => `<button class="chip" onclick="sendAgentMsg('${q}')">${q}</button>`).join('')}
+          </div>
+        </div>
+        <div class="chat-composer">
+          <input class="input" id="agentInput" placeholder="Write to Camila..." onkeydown="if(event.key==='Enter')sendAgentMsg(this.value)">
+          <button class="icon-btn" style="background:var(--orange);color:#fff;" onclick="sendAgentMsg(document.getElementById('agentInput').value)">${ICO.send}</button>
+        </div>
+      </div>`;
+
+    /* 31. ORDER HISTORY */
+    case 'order_history': return `
+      ${topbar('Order History', 'home', `${state.orderHistory.length + 1} orders`)}
+      <div class="${scCls} pad">
+        ${state.activeOrder ? `
+          <div class="card" style="border-color:var(--orange);background:var(--orange-soft);margin-bottom:12px;">
+            <div class="flex-between">
+              <span class="badge badge-orange">LIVE ORDER · ${state.activeOrder.etaMins} MIN</span>
+              <strong>${money(state.activeOrder.total)}</strong>
+            </div>
+            <div style="font-size:15px;font-weight:900;margin:6px 0 2px;">${state.activeOrder.storeName}</div>
+            <div class="tiny">${state.activeOrder.id} · ${state.activeOrder.status}</div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="go('live_tracking')">Track Live</button>
+              <button class="btn btn-outline btn-sm" onclick="go('checklist')">Checklist</button>
+              <button class="btn btn-outline btn-sm" onclick="go('qr_handover')">QR</button>
+            </div>
+          </div>` : ''}
+        <div style="font-size:13px;font-weight:800;margin:10px 0 8px;">Past Orders</div>
+        ${state.orderHistory.map(oh => `
+          <div class="card" style="margin-bottom:10px;">
+            <div style="display:flex;gap:12px;align-items:center;">
+              ${imgTag(oh.img, oh.storeName, '', 'width:58px;height:58px;border-radius:12px;')}
+              <div style="flex:1;min-width:0;">
+                <div class="flex-between">
+                  <strong style="font-size:14px;">${oh.storeName}</strong>
+                  <span class="badge ${oh.status==='Refunded'?'badge-blue':'badge-green'}">${oh.status}</span>
+                </div>
+                <div class="tiny">${oh.id} · ${oh.date}</div>
+                <div style="font-size:13px;font-weight:800;margin-top:3px;">${money(oh.total)} · ${oh.items.length} item(s)</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button class="btn btn-soft btn-sm" style="flex:1;" onclick="reorderPast('${oh.id}')">Reorder</button>
+              <button class="btn btn-outline btn-sm" onclick="state.refundDraftOrderId='${oh.id}';saveState();go('refund_request')">Help / Refund</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+
+    /* 32. ONE-TAP REFUND REQUEST */
+    case 'refund_request': {
+      const target = state.refundDraftOrderId === state.activeOrder.id
+        ? { id: state.activeOrder.id, storeName: state.activeOrder.storeName, total: state.activeOrder.total }
+        : (state.orderHistory.find(o => o.id === state.refundDraftOrderId) || state.orderHistory[0]);
+      const est = +(Math.min(target.total, Math.max(4.5, target.total * 0.4))).toFixed(2);
+      return `
+        ${topbar('One-Tap Refund', 'help_center', `Order ${target.id}`)}
+        <div class="${scCls} pad">
+          <div class="card-warm" style="margin-bottom:12px;">
+            <div class="tiny" style="font-weight:800;">SELECTED ORDER</div>
+            <div style="font-size:15px;font-weight:900;margin-top:3px;">${target.storeName}</div>
+            <div class="tiny">${target.id} · Original total ${money(target.total)}</div>
+          </div>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">What happened?</div>
+          <select class="input" id="refundReason" style="margin-bottom:14px;">
+            <option>Missing item from bag</option>
+            <option>Arrived damaged or spilled</option>
+            <option>Wrong temperature / seal broken</option>
+            <option>Significant delivery delay</option>
+          </select>
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Refund Destination</div>
+          <div class="card" style="border-color:var(--green);background:var(--green-soft);margin-bottom:14px;">
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#0B7A43;">Instant Rappi Wallet Credit</div>
+                <div class="tiny">Credited immediately · Zero wait</div>
+              </div>
+              <input type="radio" name="refDest" value="Rappi Wallet Credit" checked style="accent-color:var(--green);width:18px;height:18px;">
+            </label>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+              <div>
+                <div style="font-size:13px;font-weight:800;">Original Payment Method</div>
+                <div class="tiny">3–5 business days</div>
+              </div>
+              <input type="radio" name="refDest" value="Original Card" style="accent-color:var(--orange);width:18px;height:18px;">
+            </label>
+          </div>
+          <div class="card-warm flex-between" style="margin-bottom:16px;">
+            <span>Estimated Refund</span>
+            <strong style="font-size:18px;color:var(--green);">${money(est)}</strong>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="submitRefund('${target.id}','${escapeAttr(target.storeName)}',${est})">Submit One-Tap Refund</button>
+        </div>`;
+    }
+
+    /* 33. REAL-TIME REFUND TRACKER */
+    case 'refund_tracker': return `
+      ${topbar('Refund Tracker', 'help_center', `${state.refundRequests.length} active/past`)}
+      <div class="${scCls} pad">
+        ${state.refundRequests.map((ref, idx) => `
+          <div class="card" style="margin-bottom:12px;">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <div>
+                <div style="font-size:14px;font-weight:900;">${ref.id} · ${ref.storeName}</div>
+                <div class="tiny">${ref.orderId} · ${ref.reason} · ${ref.date}</div>
+              </div>
+              <strong style="font-size:15px;color:var(--green);">${money(ref.amount)}</strong>
+            </div>
+            <div class="timeline" style="margin-top:8px;">
+              ${ref.steps.map((st, sIdx) => `
+                <div class="tl-step">
+                  <div class="tl-rail">
+                    <span class="tl-dot ${sIdx < ref.step ? 'done' : sIdx === ref.step ? 'active' : ''}">${sIdx < ref.step ? '✓' : ''}</span>
+                    ${sIdx < ref.steps.length-1 ? `<span class="tl-line ${sIdx < ref.step ? 'done' : ''}"></span>` : ''}
+                  </div>
+                  <div style="font-size:12px;font-weight:${sIdx===ref.step?'800':'600'};color:${sIdx<=ref.step?'var(--text)':'var(--text-3)'};">${st}</div>
+                </div>
+              `).join('')}
+            </div>
+            ${ref.step < 3 ? `<button class="btn btn-soft btn-sm btn-block" style="margin-top:8px;" onclick="advanceRefund(${idx})">Simulate Next Refund Step →</button>` : `<div class="badge badge-green" style="margin-top:8px;">Completed · ${ref.method}</div>`}
+          </div>
+        `).join('')}
+        <button class="btn btn-outline btn-block" onclick="go('wallet')">View Rappi Wallet Balance</button>
+      </div>`;
+
+    /* 34. RAPPI WALLET & CREDITS */
+    case 'wallet': return `
+      ${topbar('Rappi Wallet', 'home', 'Credits & Cashback')}
+      <div class="${scCls} pad">
+        <div class="card" style="background:linear-gradient(145deg,#FF441F,#B92308);color:#fff;border:none;padding:20px;margin-bottom:14px;">
+          <div class="flex-between">
+            <span style="font-size:12px;font-weight:700;opacity:0.9;">Available Balance</span>
+            ${rappiLogo('#FFFFFF', 34)}
+          </div>
+          <div style="font-size:34px;font-weight:900;letter-spacing:-0.03em;margin:8px 0 14px;">${money(state.walletBalance)}</div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" style="background:#fff;color:var(--orange);flex:1;" onclick="openTopUpModal()">+ Add Funds</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;flex:1;" onclick="go('refund_tracker')">Refunds</button>
+          </div>
+        </div>
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">Recent Activity</div>
+        ${state.walletTransactions.map(tx => `
+          <div class="row-item" style="cursor:default;">
+            <div class="row-icon" style="background:${tx.type==='in'?'var(--green-soft)':'var(--surface-2)'};color:${tx.type==='in'?'var(--green)':'var(--text-2)'};font-weight:900;">${tx.type==='in'?'+':'−'}</div>
+            <div class="row-main"><div class="row-title">${tx.title}</div><div class="row-sub">${tx.date}</div></div>
+            <strong style="font-size:14px;color:${tx.type==='in'?'var(--green)':'var(--text)'};">${tx.type==='in'?'+':''}${money(tx.amount)}</strong>
+          </div>
+        `).join('')}
+      </div>`;
+
+    /* 35. USER PROFILE & SETTINGS */
+    case 'profile': return `
+      ${topbar('Profile & Settings', 'home')}
+      <div class="${scCls} pad">
+        <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+          <div style="width:54px;height:54px;border-radius:50%;background:var(--orange);color:#fff;font-size:20px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">SM</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:16px;font-weight:900;">${state.userProfile.name}</div>
+            <div class="tiny">${state.userProfile.email}</div>
+            <div class="tiny">${state.userProfile.phone}</div>
+          </div>
+          <button class="badge ${state.prime.active?'badge-orange':'badge-dark'}" style="border:none;cursor:pointer;" onclick="go('prime')">${state.prime.active?'PRIME':'Join Prime'}</button>
+        </div>
+        <div class="row-item" onclick="go('addresses')"><div class="row-icon">${ICO.map}</div><div class="row-main"><div class="row-title">Saved Addresses</div><div class="row-sub">${state.savedAddresses.length} places saved</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('payments')"><div class="row-icon">${ICO.wallet}</div><div class="row-main"><div class="row-title">Payment Methods</div><div class="row-sub">${state.paymentMethods.length} cards & wallets</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('favorites')"><div class="row-icon">${ICO.heart}</div><div class="row-main"><div class="row-title">Favorites</div><div class="row-sub">${state.favorites.length} saved stores</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('order_history')"><div class="row-icon">${ICO.orders}</div><div class="row-main"><div class="row-title">Orders & Reorder</div><div class="row-sub">View live & past receipts</div></div>${ICO.chevron}</div>
+        <div class="row-item" onclick="go('help_center')"><div class="row-icon">${ICO.headset}</div><div class="row-main"><div class="row-title">24/7 Help Center</div><div class="row-sub">Instant chatbot, live agent & refunds</div></div>${ICO.chevron}</div>
+
+        <div style="font-size:13px;font-weight:800;margin:14px 0 8px;">Preferences</div>
+        <div class="card-warm" style="padding:4px 14px;margin-bottom:14px;">
+          ${[
+            { k:'notifications', label:'Order & Promo Notifications' },
+            { k:'locationSharing', label:'Live Handover Location Sharing' },
+            { k:'biometricLock', label:'Biometric Wallet Lock' },
+          ].map((tg, idx) => `
+            <div class="flex-between" style="padding:11px 0;border-bottom:${idx<2?'1px solid var(--border)':'none'};">
+              <span style="font-size:13px;font-weight:700;">${tg.label}</span>
+              <button class="toggle ${state.userProfile[tg.k]?'on':''}" onclick="state.userProfile['${tg.k}']=!state.userProfile['${tg.k}'];saveState();render()"></button>
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-outline btn-block" onclick="localStorage.removeItem('${STORAGE_KEY}');state=cloneObj(DEFAULT_STATE);toast('Prototype data reset');go('home')">Reset Demo Data</button>
+      </div>`;
+
+    default:
+      return `<div class="pad"><button class="btn btn-primary" onclick="go('home')">Go Home</button></div>`;
+  }
+}
+
+/* =========================================================
+   CHROME: BOTTOM TAB BAR, FLOATING CART, FLOATING HELP
+   ========================================================= */
+function renderChromeOnly() {
+  const id = state.screen;
+  const hasTab = ['home','search','orders','order_history','wallet','profile','cat_food','cat_grocery','cat_pharmacy','deals','favorites'].includes(id);
+  const cartCount = getCartCount();
+  const showCartBar = cartCount > 0 && !['splash','onboarding','login','cart','checkout','order_confirmed','qr_handover','chatbot','live_agent','rider_chat'].includes(id);
+  const showHelp = !['splash','onboarding','login','help_center','chatbot','live_agent','rider_chat'].includes(id);
+  const t = getCartTotals();
+
+  const tabActive = (k) => {
+    if (k === 'home') return ['home','cat_food','cat_grocery','cat_pharmacy','deals','favorites'].includes(id);
+    if (k === 'search') return id === 'search';
+    if (k === 'order_history') return id === 'order_history';
+    if (k === 'wallet') return id === 'wallet';
+    if (k === 'profile') return id === 'profile';
+    return false;
+  };
+
+  let html = '';
+  if (showCartBar) {
+    html += `<button class="floating-cart ${hasTab?'':'no-tab'}" onclick="go('cart')">
+      <span class="fc-qty">${cartCount}</span>
+      <span class="fc-label">View Cart<span class="fc-sub">${state.appliedCoupon ? state.appliedCoupon + ' applied' : 'Ready to checkout'}</span></span>
+      <span class="fc-price">${money(t.total)}</span>
+    </button>`;
+  }
+  if (showHelp) {
+    html += `<button class="floating-help ${hasTab?'':'no-tab'} ${showCartBar?'lifted':''}" onclick="go('help_center')" aria-label="24/7 Help">
+      ${ICO.headset}<span class="help-pulse"></span>
+    </button>`;
+  }
+  if (hasTab) {
+    html += `<nav class="tab-bar" aria-label="Main navigation">
+      <button class="tab-btn ${tabActive('home')?'active':''}" onclick="go('home')">${ICO.home}<span>Home</span></button>
+      <button class="tab-btn ${tabActive('search')?'active':''}" onclick="go('search')">${ICO.search}<span>Search</span></button>
+      <button class="tab-btn ${tabActive('order_history')?'active':''}" style="position:relative;" onclick="go('order_history')">${ICO.orders}<span>Orders</span>${state.activeOrder?'<span class="dot-badge">1</span>':''}</button>
+      <button class="tab-btn ${tabActive('wallet')?'active':''}" onclick="go('wallet')">${ICO.wallet}<span>Wallet</span></button>
+      <button class="tab-btn ${tabActive('profile')?'active':''}" onclick="go('profile')">${ICO.profile}<span>Profile</span></button>
+    </nav>`;
+  }
+  document.getElementById('chromeRoot').innerHTML = html;
+}
+
+function render() {
+  const activeId = document.activeElement?.id;
+  const selStart = activeId === 'globalSearchInput' ? document.activeElement.selectionStart : null;
+  const sb = document.getElementById('statusBar');
+  if (sb) sb.classList.toggle('dark-top', state.screen === 'splash');
+  document.getElementById('screenRoot').innerHTML = renderScreen();
+  renderChromeOnly();
+  if (activeId === 'globalSearchInput') {
+    const inp = document.getElementById('globalSearchInput');
+    if (inp) {
+      inp.focus();
+      if (selStart !== null) {
+        try { inp.setSelectionRange(selStart, selStart); } catch (e) {}
+      }
+    }
+  }
+}
+
+/* =========================================================
+   INTERACTIVE ACTIONS
+   ========================================================= */
+function placeOrder() {
+  if (!state.cart.length) { toast('Your cart is empty'); return; }
+  const t = getCartTotals();
+  const orderId = 'RP-' + Math.floor(85000 + Math.random() * 14000);
+  const first = state.cart[0];
+  if (t.walletUsed > 0) {
+    state.walletBalance = Math.max(0, +(state.walletBalance - t.walletUsed).toFixed(2));
+    state.walletTransactions.unshift({ id:'tx_' + Date.now(), title:`Order Payment · ${orderId}`, date:'Just now', amount:-t.walletUsed, type:'out' });
+  }
+  state.activeOrder = {
+    id: orderId,
+    storeName: first.storeName,
+    storeImg: first.img,
+    status: 'Order Confirmed',
+    etaMins: state.deliverySlot === 'priority' ? 18 : 29,
+    progress: 18,
+    placedAt: nowTime(),
+    total: t.total,
+    pin: String(Math.floor(1000 + Math.random() * 8999)),
+    rider: { name:'Mateo Silva', rating:4.94, deliveries:3480, vehicle:'E-Bike · #EB-204', phone:'+1 (555) 901-4420' },
+    items: state.cart.map((c, idx) => ({ id:'chk_' + idx + '_' + Date.now(), name:c.name, qty:c.qty, img:c.img, note:c.options || 'Standard packed' })),
+  };
+  state.checklistStates = {};
+  state.qrVerified = false;
+  state.qrVerifiedAt = null;
+  state.orderRating = { stars: 0, packaging: [], comment: '', tipBump: 0, submitted: false };
+  state.cart = [];
+  saveState();
+  go('order_confirmed');
+}
+
+function advanceRoute() {
+  const o = state.activeOrder;
+  o.progress = o.progress >= 100 ? 18 : Math.min(100, o.progress + 18);
+  o.etaMins = Math.max(1, Math.round((100 - o.progress) / 6));
+  o.status = o.progress < 30 ? 'Preparing' : o.progress < 55 ? 'Picked Up' : o.progress < 90 ? 'On the Way' : 'Arriving Now';
+  saveState();
+  render();
+}
+
+function sendRiderMsg(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return;
+  state.riderChat.push({ from:'me', text, time:nowTime() });
+  const inp = document.getElementById('riderInput'); if (inp) inp.value = '';
+  saveState(); render();
+  setTimeout(() => {
+    state.riderChat.push({ from:'them', text:'Got it! I’ll follow that right away and see you very shortly.', time:nowTime() });
+    saveState();
+    if (state.screen === 'rider_chat') render();
+  }, 600);
+}
+
+function itemsAllVerify() {
+  state.activeOrder.items.forEach(i => state.checklistStates[i.id] = true);
+  saveState();
+  toast('All items verified!');
+  go('qr_handover');
+}
+
+function logArrivalTemp() {
+  const hot = +(63 + Math.random() * 2.5).toFixed(1);
+  const cold = +(4.2 + Math.random() * 1.4).toFixed(1);
+  state.tempLog.hotArrival = hot;
+  state.tempLog.coldArrival = cold;
+  state.tempLog.history.push({ time:nowTime(), label:'Arrival Door Check', hot, cold });
+  saveState();
+  toast(`Logged: Hot ${hot}°C / Cold ${cold}°C`);
+  render();
+}
+
+function toggleRatingTag(tg) {
+  const arr = state.orderRating.packaging;
+  const idx = arr.indexOf(tg);
+  if (idx >= 0) arr.splice(idx, 1); else arr.push(tg);
+  saveState(); render();
+}
+function submitOrderRating() {
+  state.orderRating.comment = document.getElementById('rateComment')?.value || '';
+  state.orderRating.submitted = true;
+  if (state.orderRating.stars === 0) state.orderRating.stars = 5;
+  saveState();
+  toast('Thanks for rating your delivery!');
+  render();
+}
+
+function sendBotMsg(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return;
+  state.chatbotMessages.push({ from:'me', text, time:nowTime() });
+  const inp = document.getElementById('botInput'); if (inp) inp.value = '';
+  const low = text.toLowerCase();
+  let reply = 'I’ve logged that with your active order details. Want me to escalate to a live specialist or start a one-tap refund?';
+  if (low.includes('missing')) reply = 'Sorry about the missing item! You can tap "Escalate to Live Agent" below or submit a One-Tap Refund directly to your Rappi Wallet.';
+  else if (low.includes('delay')) reply = 'I checked GPS tracking: Mateo is currently ' + state.activeOrder.etaMins + ' min away. I can keep watching or connect you to Camila R.';
+  else if (low.includes('cold')) reply = 'I’ve attached your thermal log (' + state.tempLog.hotArrival + '°C arrival) so a live agent can process an instant wallet credit.';
+  else if (low.includes('coupon')) reply = 'You can apply RAPPI20, SAVE5, or FREEDEL anytime inside the Cart Coupon Drawer.';
+  state.chatbotMessages.push({ from:'them', text:reply, time:nowTime() });
+  saveState();
+  render();
+}
+
+function escalateToAgent() {
+  state.liveAgentMessages.push({ from:'them', text:`Hi Sofia, I reviewed your chatbot summary for order #${state.activeOrder.id}. I can issue an instant wallet credit right now if needed.`, time:nowTime() });
+  saveState();
+  go('live_agent');
+}
+
+function sendAgentMsg(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return;
+  state.liveAgentMessages.push({ from:'me', text, time:nowTime() });
+  const inp = document.getElementById('agentInput'); if (inp) inp.value = '';
+  saveState(); render();
+  setTimeout(() => {
+    state.liveAgentMessages.push({ from:'them', text:'Thank you for confirming! Everything has been updated on your order record. You can also tap "Claim $5 Gesture Credit" above anytime.', time:nowTime() });
+    saveState();
+    if (state.screen === 'live_agent') render();
+  }, 650);
+}
+
+function grantAgentCredit() {
+  state.walletBalance = +(state.walletBalance + 5).toFixed(2);
+  state.walletTransactions.unshift({ id:'tx_' + Date.now(), title:'Support Gesture Credit · Camila R.', date:'Just now', amount:5.00, type:'in' });
+  saveState();
+  toast('+$5.00 credited to Rappi Wallet!');
+  state.liveAgentMessages.push({ from:'them', text:'Done! I added $5.00 straight to your Rappi Wallet.', time:nowTime() });
+  render();
+}
+
+function reorderPast(orderId) {
+  const o = state.orderHistory.find(x => x.id === orderId);
+  if (!o) return;
+  o.items.forEach(it => addToCart(o.storeId, it.itemId, it.qty || 1));
+  go('cart');
+}
+
+function submitRefund(orderId, storeName, amount) {
+  const reason = document.getElementById('refundReason')?.value || 'Missing item';
+  const method = document.querySelector('input[name="refDest"]:checked')?.value || 'Rappi Wallet Credit';
+  const id = 'REF-' + Math.floor(1100 + Math.random() * 8800);
+  const instant = method.includes('Wallet');
+  state.refundRequests.unshift({
+    id, orderId, storeName, reason, method, amount,
+    step: instant ? 3 : 1,
+    date: 'Just now',
+    steps: ['Request Submitted','Smart Verification','Approved','Credited to Wallet'],
+  });
+  if (instant) {
+    state.walletBalance = +(state.walletBalance + amount).toFixed(2);
+    state.walletTransactions.unshift({ id:'tx_' + Date.now(), title:`Instant Refund · ${id}`, date:'Just now', amount, type:'in' });
+    toast(`${money(amount)} instantly credited to Wallet!`);
+  } else {
+    toast(`Refund ${id} submitted`);
+  }
+  saveState();
+  go('refund_tracker');
+}
+
+function advanceRefund(idx) {
+  const r = state.refundRequests[idx];
+  if (!r || r.step >= 3) return;
+  r.step += 1;
+  if (r.step === 3 && !r.credited) {
+    r.credited = true;
+    state.walletBalance = +(state.walletBalance + r.amount).toFixed(2);
+    state.walletTransactions.unshift({ id:'tx_' + Date.now(), title:`Refund Credited · ${r.id}`, date:'Just now', amount:r.amount, type:'in' });
+    toast(`${money(r.amount)} credited to Wallet!`);
+  }
+  saveState();
+  render();
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
